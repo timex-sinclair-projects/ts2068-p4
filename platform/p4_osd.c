@@ -31,7 +31,10 @@ static struct {
   volatile uint32_t version;
 } rows[ P4_OSD_ROWS ];
 static uint32_t held[ P4_DISPLAY_BUFFERS ][ P4_OSD_ROWS ];
+#define COLOUR_TRACK 0x7bef                     /* a slider's track, past the knob */
+
 static bool was_down;
+static int drag_row = -1, drag_x;               /* a finger held on a slider */
 static volatile int tap_row = -1, tap_x;
 static volatile int row_h = ROW_H_SHORT;
 
@@ -76,14 +79,33 @@ p4_osd_touch( const p4_touch_point_t *points, int count )
   int h = row_h;
   for( int i = 0; i < count; i++ ) {
     int x = points[i].x - AREA_X, y = points[i].y;
+    if( drag_row >= 0 ) {               /* following a slider's finger */
+      if( down ) continue;              /* the first finger only */
+      down = true;
+      if( x < P4_OSD_SLIDER_X0 ) x = P4_OSD_SLIDER_X0;
+      if( x > P4_OSD_SLIDER_X1 ) x = P4_OSD_SLIDER_X1;
+      if( x != drag_x ) {
+        drag_x = x;
+        tap_x = x;
+        __sync_synchronize();
+        tap_row = drag_row;
+      }
+      continue;
+    }
     if( x < 0 || x >= AREA_W || y >= P4_OSD_ROWS * h ) continue;
     if( !was_down ) {
+      int r = y / h;
       tap_x = x;
       __sync_synchronize();
-      tap_row = y / h;
+      tap_row = r;
+      if( ( rows[r].style & ~P4_OSD_SMALL ) == P4_OSD_SLIDER ) {
+        drag_row = r;
+        drag_x = x;
+      }
     }
     down = true;
   }
+  if( !down ) drag_row = -1;
   was_down = down;
 }
 
@@ -118,6 +140,20 @@ draw_row( uint16_t *fb, int r, const char *text, int style, int h )
   const p4_osd_font_t *font = h > ROW_H_SHORT && !( style & P4_OSD_SMALL ) ?
                               &font_large : &font_small;
   style &= ~P4_OSD_SMALL;
+  char label[ P4_OSD_CHARS ];
+  int value = -1;                       /* a slider's, 0-100 */
+  if( style == P4_OSD_SLIDER ) {
+    memcpy( label, text, P4_OSD_CHARS );
+    char *tab = memchr( label, '\t', P4_OSD_CHARS );
+    value = 0;
+    if( tab ) {
+      *tab = 0;
+      for( char *c = tab + 1; c < label + P4_OSD_CHARS && *c >= '0' && *c <= '9'; c++ )
+        value = value * 10 + *c - '0';
+    }
+    if( value > 100 ) value = 100;
+    text = label;
+  }
   uint16_t bg = style == P4_OSD_INVERSE ? COLOUR_WHITE :
                 style == P4_OSD_BUTTON ? COLOUR_GREY : COLOUR_BLACK;
   uint16_t ink = style == P4_OSD_INVERSE ? COLOUR_BLACK : COLOUR_WHITE;
@@ -154,6 +190,23 @@ draw_row( uint16_t *fb, int r, const char *text, int style, int h )
       }
     }
     x += g->advance;
+  }
+  if( value >= 0 ) {
+    /* the track, 4 lines through the middle: white up to the knob, grey
+       past it; the knob, a white block half the row high */
+    int mid = y0 + ( h - gap ) / 2;
+    int at = P4_OSD_SLIDER_X0 + ( P4_OSD_SLIDER_X1 - P4_OSD_SLIDER_X0 ) * value / 100;
+    for( int y = mid - 2; y < mid + 2; y++ ) {
+      uint16_t *p = fb + y * P4_DISPLAY_WIDTH + AREA_X;
+      for( int i = P4_OSD_SLIDER_X0; i <= P4_OSD_SLIDER_X1; i++ )
+        p[i] = i <= at ? COLOUR_WHITE : COLOUR_TRACK;
+    }
+    int kh = h / 4;                     /* half the knob's height */
+    for( int y = mid - kh; y < mid + kh; y++ ) {
+      uint16_t *p = fb + y * P4_DISPLAY_WIDTH + AREA_X;
+      int corner = y == mid - kh || y == mid + kh - 1;
+      for( int i = at - 7 + corner; i < at + 7 - corner; i++ ) p[i] = COLOUR_WHITE;
+    }
   }
   esp_cache_msync( fb + y0 * P4_DISPLAY_WIDTH + AREA_X,
                    ( ( h - 1 ) * P4_DISPLAY_WIDTH + AREA_W ) * 2,

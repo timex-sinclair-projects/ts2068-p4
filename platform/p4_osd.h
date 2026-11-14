@@ -26,7 +26,16 @@ enum {
   P4_OSD_PLAIN,                 /* white on black */
   P4_OSD_INVERSE,               /* black on white: a title, a selection */
   P4_OSD_BUTTON,                /* white on grey, like a key */
+  P4_OSD_SLIDER,                /* "label\tvalue": the label, then a track
+                                   from P4_OSD_SLIDER_X0 to _X1 with a knob
+                                   at value (0-100) along it */
 };
+
+/* A slider's track, in pixels from the menu's left edge. A finger that
+   lands on a slider row is followed while it stays down, wherever it
+   goes: each move is a tap on that row, its x held to the track. */
+#define P4_OSD_SLIDER_X0 54
+#define P4_OSD_SLIDER_X1 214
 
 /* Added to a style: the small size even in tall rows, for a line that
    would run past the edge (the status line) */

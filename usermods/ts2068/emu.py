@@ -15,7 +15,8 @@
 #
 # On the card:
 #
-#   /TS2068/settings.json   rom, exrom, volume, sound, tspico, dock
+#   /TS2068/settings.json   rom, exrom, volume, sound, tspico, dock,
+#                           keyboard (the on-screen one shown)
 #   /TS2068/ROMS/           ROM files
 #   /TS2068/DOCK/           DOCK cartridges: .dck files, or a cartridge's
 #                           ROM as it is (8K to 64K, from chunk 0)
@@ -48,7 +49,7 @@ DIR = SD + "/TS2068"
 SNAPS = DIR + "/SNAPS"
 DOCK = DIR + "/DOCK"
 DEFAULTS = {"rom": "tc2068-0.rom", "exrom": "tc2068-1.rom", "volume": 10, "sound": True,
-            "tspico": True, "dock": ""}
+            "tspico": True, "dock": "", "keyboard": False}
 READY_MS = 15000                        # the firmware's boot, to READY
 
 

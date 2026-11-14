@@ -67,7 +67,7 @@ python3 tools/p4/install.py
 python3 tools/p4/sd_roms.py
 ```
 
-At power-on `main.py` starts the TS2068 from the card's `/TS2068` folder, with the TS-Pico firmware plugged in when the ROM is the 32K TS-Pico one, and puts the menu in the side panel above the on-screen keyboard (or in the whole side panel while a Bluetooth keyboard is connected). To boot to the REPL instead, create `/p4/noboot` on the flash.
+At power-on `main.py` starts the TS2068 from the card's `/TS2068` folder, with the TS-Pico firmware plugged in when the ROM is the 32K TS-Pico one, and puts the menu in the side panel. The on-screen keyboard is off unless you turn it on from the menu's Keyboard page (it's always off while a Bluetooth keyboard is connected); the volume is a slider, and a Bluetooth keyboard's volume keys work too. To boot to the REPL instead, create `/p4/noboot` on the flash.
 
 It needs MicroPython v1.29.0 and ESP-IDF v5.5.2 (docs/DECISIONS.md D3).
 

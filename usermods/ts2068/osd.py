@@ -16,13 +16,17 @@
 #   Load snapshot     from /TS2068/SNAPS
 #   Save snapshot     to SNAPS, as SNAPnnn.szx, the next number free
 #   Reset             the machine started again from the settings
-#   Keyboard          pair a Bluetooth keyboard, or forget it (btkbd.py)
-#   Vol   -   10   +
+#   Keyboard          pair a Bluetooth keyboard, or forget it (btkbd.py);
+#                     show or hide the on-screen keys
+#   Vol  ----o----    a slider: tap it or drag along it
 #
 # A list page shows seven names at a time, with Back, up and down. The
 # bottom row is the status line; the keyboard's progress shows there as it
-# changes. While a Bluetooth keyboard is connected the on-screen one is
-# hidden, and the rows grow to fill the side panel (ts2068.side_keyboard).
+# changes. The on-screen keyboard is hidden unless the "keyboard" setting
+# asks for it, and always while a Bluetooth keyboard is connected; hidden,
+# the rows grow to fill the side panel (ts2068.side_keyboard). The
+# Bluetooth keyboard's volume keys move the volume 5 at a time, and mute
+# goes to 0 and back.
 
 import os
 import time
@@ -34,16 +38,22 @@ import ts2068
 
 ROWS = 10
 CHARS = 40                              # ts2068.osd keeps this many
-PLAIN, INVERSE, BUTTON = 0, 1, 2
+PLAIN, INVERSE, BUTTON, SLIDER = 0, 1, 2, 3
 SMALL = 16                              # added: the small size in tall rows
 LIST_ROWS = 7                           # rows 1-7 of a list page
-_VOLUME = "Vol\t-\t%d\t+"                # tab stops: - at x 92, + at 184
+_VOLUME = "Vol\t%d"                       # a slider (p4_osd.h)
+SLIDER_X0, SLIDER_X1 = 54, 214          # its track: P4_OSD_SLIDER_X0, _X1
+SAVE_AFTER = 1000                       # ms the volume stays put before it's saved
 
 _page = None                            # "main", "roms", "dock", "snaps" or "kbd"
 _items = []
 _top = 0
 _status = ""
 _running = False
+_volume = None                          # as set; settings.json may lag
+_volume_moved = None                    # ticks when it last moved, unsaved
+_unmuted = None                         # the volume before mute
+_keyboard = False                       # the on-screen one wanted
 
 
 def _row(r, text, style=PLAIN):
@@ -68,7 +78,7 @@ def _main():
     _row(5, "Save snapshot", BUTTON)
     _row(6, "Reset", BUTTON)
     _row(7, "Keyboard", BUTTON)
-    _row(8, _VOLUME % s["volume"])
+    _row(8, _VOLUME % _volume, SLIDER)
     _say(_status)
 
 
@@ -137,23 +147,44 @@ def _tap_main(row, x):
         _say("Reset")
     elif row == 7:
         name = btkbd.saved()
-        _list("kbd", "Keyboard", ["Pair a keyboard"] + (["Forget " + name] if name else []))
+        _list("kbd", "Keyboard", ["Pair a keyboard"] + (["Forget " + name] if name else []) +
+              ["Hide on-screen keys" if _keyboard else "Show on-screen keys"])
     elif row == 8:
-        s = emu.settings()
-        v = s["volume"]
-        if 70 <= x < 130:
-            v = max(0, v - 5)
-        elif x >= 160:
-            v = min(100, v + 5)
-        else:
+        if x < SLIDER_X0 - 12:          # the label: not the track
             return
-        ts2068.volume(v)
-        emu.save(volume=v)
-        _row(8, _VOLUME % v)
+        x = min(max(x, SLIDER_X0), SLIDER_X1)
+        _set_volume((x - SLIDER_X0) * 100 // (SLIDER_X1 - SLIDER_X0))
+
+
+def _set_volume(v):
+    """The volume now, and on the slider; saved once it stays put"""
+    global _volume, _volume_moved
+    v = min(max(v, 0), 100)
+    if v == _volume:
+        return
+    _volume = v
+    _volume_moved = time.ticks_ms()
+    ts2068.volume(v)
+    if _page == "main":
+        _row(8, _VOLUME % v, SLIDER)
+    _say("Volume %d" % v)
+
+
+def _volume_key(k):
+    global _unmuted
+    if k == "mute":
+        if _volume:
+            _unmuted = _volume
+            _set_volume(0)
+        else:
+            _set_volume(_unmuted or 10)
+    else:
+        _unmuted = None
+        _set_volume((_volume or 0) + (5 if k == "up" else -5))
 
 
 def _tap_list(row, x):
-    global _top
+    global _top, _keyboard
     if row == 8:
         if x < 88:
             _main()
@@ -168,7 +199,13 @@ def _tap_list(row, x):
     if not 1 <= row <= LIST_ROWS or n >= len(_items):
         return
     if _page == "kbd":
+        item = _items[n]
         _main()
+        if item.endswith("on-screen keys"):
+            _keyboard = item.startswith("Show")
+            emu.save(keyboard=_keyboard)
+            _say("On-screen keys " + ("shown" if _keyboard else "hidden"))
+            return
         if n == 0:
             btkbd.pair()
         else:
@@ -201,15 +238,26 @@ def _tap_list(row, x):
 
 
 def _loop():
+    global _volume_moved
     kbd = btkbd.status()
-    tall = False
+    shown = None
     while True:
         if btkbd.status() != kbd:
             kbd = btkbd.status()
             _say(kbd)
-        if btkbd.connected() != tall:
-            tall = btkbd.connected()
-            ts2068.side_keyboard(not tall)
+        want = _keyboard and not btkbd.connected()
+        if want != shown:
+            shown = want
+            ts2068.side_keyboard(shown)
+        for k in btkbd.volume_keys():
+            _volume_key(k)
+        btkbd.tick()
+        if _volume_moved is not None and time.ticks_diff(time.ticks_ms(), _volume_moved) > SAVE_AFTER:
+            _volume_moved = None
+            try:
+                emu.save(volume=_volume)
+            except Exception as e:
+                _say("Error: %s" % e)
         tap = ts2068.osd_tap()
         if tap:
             try:
@@ -222,9 +270,11 @@ def _loop():
 
 def start():
     """Start the machine if it isn't running, and the menu once"""
-    global _running
+    global _running, _volume, _keyboard
     if not ts2068.run_status()["running"]:
         emu.start()
+    s = emu.settings()
+    _volume, _keyboard = s["volume"], s["keyboard"]
     _main()
     if not _running:
         _running = True
