@@ -7,6 +7,7 @@
                 [--audio audio.raw [--rate 44100]]
                 [--load-szx in.szx] [--save-szx out.szx]
                 [--call ADDR code.bin] [--dock cart.dck]
+                [--video video.raw|-] [--watch ADDR]
 
    --rom1 may be 8K or 16K. A 32K TS-Pico ROM can be given as --rom alone:
    its first half is HOME, its second the EXROM. No TS-Pico is attached,
@@ -19,7 +20,11 @@
    last (machine/szx.c). --call puts code.bin at ADDR once the ROM has
    booted and calls it, as RANDOMIZE USR ADDR would: it returns to where
    the ROM was waiting for a key (test/basic/q10probe.asm). --dock
-   inserts a cartridge and resets, as Fuse's --dock does. */
+   inserts a cartridge and resets, as Fuse's --dock does. --video writes
+   every frame's picture as raw RGB24, 640 x 240 (a standard screen's
+   pixels doubled across), to a file or, as -, to stdout, for ffmpeg at
+   60.1145 frames a second. --watch prints "frame value" to stderr each
+   time the byte at ADDR changes, after the frame it changed in. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,16 +61,25 @@ static const unsigned char palette[ 16 ][ 3 ] = {
 };
 
 static void
-write_screen( const char *path )
+write_rgb( FILE *f )
 {
   static unsigned char pixels[ TS2068_SCREEN_WIDTH * TS2068_SCREEN_HEIGHT ];
-  FILE *f = fopen( path, "wb" );
+  static unsigned char rgb[ sizeof( pixels ) * 3 ];
   size_t i;
 
-  if( !f ) { perror( path ); exit( 1 ); }
   ts2068_render( pixels );
+  for( i = 0; i < sizeof( pixels ); i++ ) memcpy( rgb + 3 * i, palette[ pixels[ i ] ], 3 );
+  fwrite( rgb, 1, sizeof( rgb ), f );
+}
+
+static void
+write_screen( const char *path )
+{
+  FILE *f = fopen( path, "wb" );
+
+  if( !f ) { perror( path ); exit( 1 ); }
   fprintf( f, "P6\n%d %d\n255\n", TS2068_SCREEN_WIDTH, TS2068_SCREEN_HEIGHT );
-  for( i = 0; i < sizeof( pixels ); i++ ) fwrite( palette[ pixels[ i ] ], 1, 3, f );
+  write_rgb( f );
   fclose( f );
 }
 
@@ -121,9 +135,10 @@ main( int argc, char **argv )
   const char *rom = NULL, *rom0 = NULL, *rom1 = NULL;
   const char *state = NULL, *screen = NULL, *ramfile = NULL, *audio = NULL;
   const char *load_szx = NULL, *save_szx = NULL;
-  const char *call_file = NULL, *dock = NULL;
+  const char *call_file = NULL, *dock = NULL, *video = NULL;
   unsigned call_addr = 0;
-  FILE *audio_f = NULL;
+  int watch = -1, watched = -1;
+  FILE *audio_f = NULL, *video_f = NULL;
   unsigned frames = 100, i;
   int rate = 44100;
   int timed = 0, bench = 0;
@@ -146,6 +161,8 @@ main( int argc, char **argv )
     else if( !strcmp( a, "--load-szx" ) && v ) { load_szx = v; i++; }
     else if( !strcmp( a, "--save-szx" ) && v ) { save_szx = v; i++; }
     else if( !strcmp( a, "--dock" ) && v ) { dock = v; i++; }
+    else if( !strcmp( a, "--video" ) && v ) { video = v; i++; }
+    else if( !strcmp( a, "--watch" ) && v ) { watch = strtoul( v, NULL, 0 ) & 0xffff; i++; }
     else if( !strcmp( a, "--call" ) && v && i + 2 < (unsigned)argc ) {
       call_addr = strtoul( v, NULL, 0 ); call_file = argv[ i + 2 ]; i += 2;
     }
@@ -178,6 +195,11 @@ main( int argc, char **argv )
     if( !audio_f ) { perror( audio ); return 1; }
   }
 
+  if( video ) {
+    video_f = strcmp( video, "-" ) ? fopen( video, "wb" ) : stdout;
+    if( !video_f ) { perror( video ); return 1; }
+  }
+
   if( dock ) {
     size_t n;
     unsigned char *d = load( dock, &n );
@@ -205,8 +227,14 @@ main( int argc, char **argv )
       const int16_t *samples = ts2068_sound_samples( &count );
       fwrite( samples, sizeof( *samples ), count, audio_f );
     }
+    if( video_f ) write_rgb( video_f );
+    if( watch >= 0 && ts2068_peek( watch ) != watched ) {
+      watched = ts2068_peek( watch );
+      fprintf( stderr, "%u %d\n", i + 1, watched );
+    }
   }
   if( audio_f ) fclose( audio_f );
+  if( video_f && video_f != stdout ) fclose( video_f );
   if( timed ) {
     double s = (double)( clock() - t0 ) / CLOCKS_PER_SEC;
     fprintf( stderr, "%u frames in %.3f s: %.1f us/frame, %.0fx real time\n",
