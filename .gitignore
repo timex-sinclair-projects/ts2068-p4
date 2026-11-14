@@ -33,3 +33,9 @@ test/basic/q10probe.bin
 test/basic/q10probe-code.tap
 dist/
 _site/
+
+# The video's files (docs/video/script.md), and the demo's build
+/video/
+demo/showcase.bin
+demo/showcase-auto.bin
+demo/rainbow.bin
