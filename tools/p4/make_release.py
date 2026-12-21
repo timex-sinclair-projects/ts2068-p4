@@ -46,8 +46,8 @@ LFS = dict(block_size=BLOCK, block_count=(FLASH_SIZE - VFS_OFFSET) // BLOCK,
 
 ROMS = [os.path.join(REPO, "third_party", "fuse-tspico", "roms", "tc2068-0.rom"),
         os.path.join(REPO, "third_party", "fuse-tspico", "roms", "tc2068-1.rom"),
-        os.path.join(REPO, "firmware", "src", "rom", "TSPICO-23.ROM")]
-SETTINGS = {"rom": "TSPICO-23.ROM", "exrom": "tc2068-1.rom", "volume": 10,
+        os.path.join(REPO, "firmware", "src", "rom", "TSPICO-25.ROM")]
+SETTINGS = {"rom": "TSPICO-25.ROM", "exrom": "tc2068-1.rom", "volume": 10,
             "sound": True, "tspico": True}
 CARD_README = """This is the microSD card for ts2068-p4 %s
 (https://github.com/timex-sinclair-projects/ts2068-p4).
@@ -58,7 +58,7 @@ are the TS-Pico's own card files. TS2068/ is the emulator's:
   TS2068/settings.json   the ROM it starts with, volume, sound, TS-Pico on
   TS2068/ROMS/           tc2068-0.rom and tc2068-1.rom, the TS2068's HOME ROM
                          and EXROM (Timex's software is in the public domain;
-                         these copies come with Fuse); TSPICO-23.ROM, the
+                         these copies come with Fuse); TSPICO-25.ROM, the
                          TS-Pico ROM (MIT, from tspico-firmware-build)
   TS2068/SNAPS/          snapshots saved from the menu
   TS2068/DOCK/           DOCK cartridges for the menu's Cartridge: .dck files,

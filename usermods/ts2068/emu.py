@@ -3,7 +3,7 @@
 #
 #   import emu
 #   emu.start()                      # as settings.json says; a reset if running
-#   emu.start(rom="TSPICO-23.ROM")   # this once, without saving it
+#   emu.start(rom="TSPICO-25.ROM")   # this once, without saving it
 #   emu.save(volume=20)              # change settings.json
 #   emu.settings()                   # -> dict
 #   emu.roms()                       # -> the files in ROMS/
@@ -27,7 +27,7 @@
 #                           firmware starts
 #
 # rom names a file in ROMS/: a 16K HOME ROM, with exrom naming its 8K or
-# 16K EXROM, or a 32K file holding both, HOME first (as TSPICO-23.ROM
+# 16K EXROM, or a 32K file holding both, HOME first (as TSPICO-25.ROM
 # does), when exrom is ignored. A 32K ROM plugs in the TS-Pico too, unless
 # tspico is false: the firmware (p4host.py, /TS) starts the first time,
 # and ports 0Eh/0Fh go to it. The card is the TS-Pico's too: it's

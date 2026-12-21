@@ -6,7 +6,7 @@ compare the CPU state and the screen after each of several frame counts
     python3 tools/host/compare_fuse.py [--fuse PATH] [--frames 1,50,300]
                                        [--rom stock|tspico|timing|beam|all] [--ts2068]
 
-ROMs: the stock TS2068 ROM, the TS-Pico ROM (firmware/src/rom/TSPICO-23.ROM,
+ROMs: the stock TS2068 ROM, the TS-Pico ROM (firmware/src/rom/TSPICO-25.ROM,
 split), the DOCK/EXROM contention test (test/basic/dockhome.asm, whose
 counts are printed after the last frame count), and the picture changed
 while the beam draws it (test/basic/beam.asm).
@@ -49,7 +49,7 @@ def roms(which, tmp):
         out.append(("stock", os.path.join(FUSE_ROMS, "tc2068-0.rom"),
                     os.path.join(FUSE_ROMS, "tc2068-1.rom")))
     if which in ("tspico", "all"):
-        src = os.path.join(ROOT, "firmware", "src", "rom", "TSPICO-23.ROM")
+        src = os.path.join(ROOT, "firmware", "src", "rom", "TSPICO-25.ROM")
         data = open(src, "rb").read()
         assert len(data) == 0x8000, src
         home, ex = os.path.join(tmp, "tspico-home.rom"), os.path.join(tmp, "tspico-exrom.rom")

@@ -6,7 +6,7 @@
 
 With no files: the stock ROM pair (Fuse's tc2068-0.rom and tc2068-1.rom,
 as tools/host/compare_fuse.py uses them) and the TS-Pico ROM
-(firmware/src/rom/TSPICO-23.ROM, 32K: HOME then EXROM). The card is
+(firmware/src/rom/TSPICO-25.ROM, 32K: HOME then EXROM). The card is
 mounted through mpremote for the copy and unmounted after; nothing else
 on it is touched. settings.json is left alone: emu.py's defaults apply
 until emu.save() writes one.
@@ -21,7 +21,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FUSE_ROMS = os.path.expanduser("~/esp/ref/fuse-tspico/roms")
 DEFAULT = [os.path.join(FUSE_ROMS, "tc2068-0.rom"), os.path.join(FUSE_ROMS, "tc2068-1.rom"),
-           os.path.join(REPO, "firmware", "src", "rom", "TSPICO-23.ROM")]
+           os.path.join(REPO, "firmware", "src", "rom", "TSPICO-25.ROM")]
 
 MOUNT = """import json, machine, os
 a = json.load(open('/p4/sd.json')); a['data'] = tuple(a['data'])

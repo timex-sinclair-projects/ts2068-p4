@@ -1,11 +1,11 @@
 # Run on the board (mpremote run tools/p4/tspico_load.py): boot the TS-Pico
 # ROM with the firmware plugged in, type LOAD "" through ts2068.keys(), and
 # print the frame, audio and bridge counters whenever they change, for 25 s.
-# Needs TSPICO-23.ROM in /TS2068/ROMS on the card (tools/p4/sd_roms.py).
+# Needs TSPICO-25.ROM in /TS2068/ROMS on the card (tools/p4/sd_roms.py).
 
 import emu, ts2068, p4bridge, time
 
-emu.start(rom="TSPICO-23.ROM")
+emu.start(rom="TSPICO-25.ROM")
 time.sleep(3)
 
 

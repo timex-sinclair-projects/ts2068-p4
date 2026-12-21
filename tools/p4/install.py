@@ -7,7 +7,8 @@ Stages everything in a temporary folder, then copies it with mpremote. The
 root is the TS-Pico's own flash, as the firmware sees it; ours is in /p4,
 which boot.py puts on the import path:
 
-  /TS/*.mpy          the pinned firmware (firmware/src/TS), compiled by
+  /TS/*.mpy          the pinned firmware (firmware/src/TS), the modules a v2
+                     board's build freezes (src/manifest.py), compiled by
                      ~/esp/micropython's mpy-cross (same bytecode version)
   /dev_extcmd.py     as pico_host has it on its path (identical to TS/extcmd)
   /config.ini        TELEMETRY on, as pico_host's build_root sets it
@@ -32,6 +33,7 @@ writes to a freshly formatted microSD.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -52,12 +54,24 @@ def git(*args):
     return subprocess.run(["git", "-C", FW] + list(args), capture_output=True, text=True).stdout.strip()
 
 
+def v2_modules(src):
+    """The TS modules a v2 TS-Pico has: the ones src/manifest.py freezes.
+    The v3 card's own (board_v3, ramdisk, net, speech) stay off: board.py
+    picks board_v2 here, as on a v2 board. buildinfo.py is generated
+    there by the firmware's build, and may not exist."""
+    with open(os.path.join(src, "manifest.py")) as f:
+        names = re.findall(r'^freeze\([^,]+,\s*"TS/(\w+\.py)"\)', f.read(), re.M)
+    if "tspico.py" not in names:
+        sys.exit("firmware/src/manifest.py: no TS modules found")
+    return names
+
+
 def stage(trace):
     st = tempfile.mkdtemp(prefix="p4stage-")
     src = os.path.join(FW, "src")
     os.makedirs(os.path.join(st, "TS"))
-    for name in sorted(os.listdir(os.path.join(src, "TS"))):
-        if name.endswith(".py"):
+    for name in v2_modules(src):
+        if os.path.exists(os.path.join(src, "TS", name)):
             out = os.path.join(st, "TS", name[:-3] + ".mpy")
             subprocess.run([MPY_CROSS, "-o", out, "-s", "TS/" + name,
                             os.path.join(src, "TS", name)], check=True)

@@ -8,7 +8,7 @@
 # pico_host.micropython_env() does:
 #
 #   rp2        StateMachine(0, TS_IO_DUAL) -> p4bridge.MQ; asm_pio a no-op
-#   machine    Pin and SPI do nothing, freq() fixed, and NO mem32: with
+#   machine    Pin, SPI and PWM do nothing, freq() fixed, and NO mem32: with
 #              mem32, TS/tspico_io.py writes RP2040 PIO registers, which
 #              on the P4 are arbitrary addresses
 #   TS.sdcard  SDCard(spi, cs) -> the board's microSD (machine.SDCard)
@@ -76,6 +76,19 @@ class Pin:
 class SPI:
     def __init__(self, *a, **k):
         pass
+
+
+class PWM:
+    """board_v2.PwmLED: the LED's dimmer, as pico_host has it"""
+
+    def __init__(self, *a, **k):
+        pass
+
+    def duty_u16(self, *a):
+        return 0
+
+    def freq(self, *a):
+        return 1000
 
 
 class _OtherSM:
@@ -220,7 +233,7 @@ def install():
     if "TS.tspico" in sys.modules:
         return sys.modules["TS.tspico"]
     sys.modules["rp2"] = _Mod(StateMachine=StateMachine, asm_pio=_ident, PIO=PIO)
-    sys.modules["machine"] = _Mod(Pin=Pin, SPI=SPI, freq=lambda *a: 270_000_000,
+    sys.modules["machine"] = _Mod(Pin=Pin, SPI=SPI, PWM=PWM, freq=lambda *a: 270_000_000,
                                   reset=_machine.reset, unique_id=_machine.unique_id,
                                   idle=_machine.idle)
     gc_mod = _make_gc()

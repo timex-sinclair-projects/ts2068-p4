@@ -29,7 +29,7 @@ The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on 
 
 ### The TS-Pico
 
-- **The real firmware**, the TS-Pico's own MicroPython (v2.3.1, a pinned submodule), unmodified, on the P4's second core. It talks to the emulated machine through the same ports, 0Eh and 0Fh, as on a real TS-Pico.
+- **The real firmware**, the TS-Pico's own MicroPython (v2.5.8, a pinned submodule), unmodified, on the P4's second core. It talks to the emulated machine through the same ports, 0Eh and 0Fh, as on a real TS-Pico.
 - **The tape is the SD card**: `LOAD`, `SAVE`, `VERIFY` and `MERGE` go to TAP files in `/TAP`.
 - **Its `tpi:` commands**: `CAT` and `dir`, folders (`cd`, `md`), mounting a TAP by name, number or wildcard (`LOAD "tpi:game.tap"`), moving through a tape (`ffw`, `rew`), new and appended TAPs, `info` and `help`.
 - **Native files and streams**: `f:` files, and `OPEN #`, `PRINT #` and `INPUT #` to them.

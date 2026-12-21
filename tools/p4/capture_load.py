@@ -14,7 +14,7 @@
 import emu, ts2068, time
 
 ts2068.pico_trace(300000)
-emu.start(rom="TSPICO-23.ROM")
+emu.start(rom="TSPICO-25.ROM")
 time.sleep(3)
 
 
