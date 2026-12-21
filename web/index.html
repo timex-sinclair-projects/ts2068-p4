@@ -77,19 +77,20 @@
         <span slot="not-allowed">The page needs to be opened over https.</span>
       </esp-web-install-button>
     </div>
-    <p class="note">Want Elecrow's demo back later? Save it first: <code>esptool --chip esp32p4 read-flash 0 0x1000000 crowpanel-factory.bin</code>. A paired Bluetooth keyboard needs pairing again after installing.</p>
+    <p class="note">Want Elecrow's demo back later? Save it first: <code>esptool --chip esp32p4 read-flash 0 0x1000000 crowpanel-factory.bin</code>. A paired Bluetooth keyboard comes back by itself: its pairing is kept on the card.</p>
   </div>
 
   <div class="card">
     <h2>2. Make the microSD card</h2>
     <ol>
       <li>Download the card files and unzip them onto a FAT32 microSD card.</li>
-      <li>Put the card in the panel and press reset. The TS2068 starts with the TS-Pico ROM.</li>
+      <li>Put the card in the panel and press reset. The TS2068 starts with the TS-Pico's ROM 2.5.</li>
     </ol>
     <div class="button-row">
       <a class="download" href="{{CARD_URL}}">Download the card ({{CARD_NAME}})</a>
     </div>
-    <p class="note">It holds the TS2068's ROMs (Timex's software is in the public domain), the TS-Pico ROM (MIT) and the TS-Pico's card files.</p>
+    <p class="note">It holds the TS2068's ROMs (Timex's software is in the public domain), the TS-Pico's ROM 2.5 (MIT) and the TS-Pico's card files.</p>
+    <p class="note">Updating, and keeping the card you have? It still boots the ROM it had (ROM 2.3 from v0.2.0). Copy <code>TSPICO-25.ROM</code> from the new card files into <code>/TS2068/ROMS</code> and pick it with <strong>Load ROM</strong> in the menu.</p>
   </div>
 
   <footer>
