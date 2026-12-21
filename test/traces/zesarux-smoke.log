@@ -1,15 +1,15 @@
 [TS.tspico] BUILD_VERSION = unknown (no buildinfo)
-[TLM 705696972227 dt=0 tx=? rx=?] LOAD_CONFIG enter: build=58ccbcd (HEAD)[pico_host] TS-Pico firmware 58ccbcd (HEAD); flash and card in /tmp/tspico-root
+[TLM 2706533274554 dt=0 tx=? rx=?] LOAD_CONFIG enter: build=992c430 (HEAD)[pico_host] TS-Pico firmware 992c430 (HEAD); flash and card in /tmp/tspico-root
 
 [pico_host] listening on tcp 127.0.0.1:2068
 [pico_host] listening on unix /tmp/tspico_bridge.sock
-[TLM 705696976990 dt=4763 tx=? rx=?] ACTIVATE_SD enter
-[TLM 705696977063 dt=73 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705697184163 dt=207100 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705697184220 dt=57 tx=0 rx=0]   /sd unmounted
-[TLM 705697184237 dt=17 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705697184246 dt=9 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705697184271 dt=25 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706533278680 dt=4126 tx=? rx=?] ACTIVATE_SD enter
+[TLM 2706533278722 dt=42 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706533485518 dt=206796 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706533485556 dt=38 tx=0 rx=0]   /sd unmounted
+[TLM 2706533485572 dt=16 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706533485578 dt=6 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706533485599 dt=21 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
 [pico_host] emulator connected (tcp 127.0.0.1:2068)
 [bus] HELLO 01 -> 01
 [bus] OUT0F 03 -> 00
@@ -17,14 +17,14 @@
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 07 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 66 -> 00
+[bus] OUT0E 60 -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -38,21 +38,21 @@
 [bus] OUT0E 69 -> 00
 [bus] OUT0E 72 -> 00
 [bus] OUT0E 6B -> 00
-[TLM 705702338741 dt=5154470 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=11 cmd=b'D\x07\x00tpi:dirk'
-[TLM 705702339458 dt=717 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:DIR' rest_cmd='dir'
-[TLM 705702340143 dt=685 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:DIR' in_SA_funct=True in_EXT=False
-[TLM 705702340800 dt=657 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:DIR'
-[TLM 705702341474 dt=674 tx=0 rx=0] DIR enter: par1=0 par2=0 files=1 lista_len=192
-[TLM 705702342143 dt=669 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705702342867 dt=724 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705702344093 dt=1226 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705702344147 dt=54 tx=0 rx=0]   /sd unmounted
-[TLM 705702344177 dt=30 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705702344190 dt=13 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705702344240 dt=50 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705702344940 dt=700 tx=0 rx=0] DIR par1=0 — regular listing via SEND_MSG2
-[TLM 705702345668 dt=728 tx=0 rx=0] SEND_MSG2 enter: msg_len=186 st=1 expand=False rom_ver=2.3
-[TLM 705702346982 dt=1314 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
+[TLM 2706538648712 dt=5163113 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=11 cmd=b'D\x07\x00tpi:dirk'
+[TLM 2706538649443 dt=731 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:DIR' rest_cmd='dir'
+[TLM 2706538650157 dt=714 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:DIR' in_SA_funct=True in_EXT=False
+[TLM 2706538650835 dt=678 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:DIR'
+[TLM 2706538651549 dt=714 tx=0 rx=0] DIR enter: par1=0 par2=0 files=1 lista_len=192
+[TLM 2706538652238 dt=689 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706538652944 dt=706 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706538653233 dt=289 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706538653257 dt=24 tx=0 rx=0]   /sd unmounted
+[TLM 2706538653279 dt=22 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706538653297 dt=18 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706538653340 dt=43 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706538654015 dt=675 tx=0 rx=0] DIR par1=0 — regular listing via SEND_MSG2
+[TLM 2706538654726 dt=711 tx=0 rx=0] SEND_MSG2 enter: msg_len=184 st=1 expand=False rom_ver=2.5
+[TLM 2706538656047 dt=1321 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 86
 [bus] IN0E 00 -> 01
@@ -127,11 +127,11 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 46
 [bus] IN0E 00 -> 69
 [bus] IN0E 00 -> 6C
@@ -164,13 +164,11 @@
 [bus] IN0E 00 -> 69
 [bus] IN0E 00 -> 7A
 [bus] IN0E 00 -> 65
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 01
+[bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 3C
 [bus] IN0E 00 -> 47
 [bus] IN0E 00 -> 41
@@ -203,18 +201,18 @@
 [bus] IN0E 00 -> 64
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 72
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 68
 [bus] IN0E 00 -> 65
@@ -244,32 +242,32 @@
 [bus] IN0E 00 -> 35
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 42
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
-[TLM 705702680325 dt=333343 tx=3 rx=0] SEND_MSG2 end_char written: 0x03
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 03
-[TLM 705702698213 dt=17888 tx=0 rx=0] SEND_MSG2 exit: rx_drained=0
-[TLM 705702698879 dt=666 tx=0 rx=0] DIR SEND_MSG2 returned
-[TLM 705702699540 dt=661 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:DIR'
-[TLM 705702700192 dt=652 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705702701480 dt=1288 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:DIR'
-[TLM 705702702837 dt=1357 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 7, 0, 102]
+[TLM 2706538831695 dt=175648 tx=1 rx=0] SEND_MSG2 end_char written: 0x03
+[TLM 2706538832997 dt=1302 tx=0 rx=0] SEND_MSG2 exit: rx_drained=0
+[TLM 2706538833680 dt=683 tx=0 rx=0] DIR SEND_MSG2 returned
+[TLM 2706538834363 dt=683 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:DIR'
+[TLM 2706538835062 dt=699 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706538836389 dt=1327 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:DIR'
+[TLM 2706538837816 dt=1427 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 7, 0, 96]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 01 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 0D -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 6D -> 00
+[bus] OUT0E 6B -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -289,38 +287,38 @@
 [bus] OUT0E 61 -> 00
 [bus] OUT0E 70 -> 00
 [bus] OUT0E 37 -> 00
-[TLM 705708338726 dt=5635889 tx=0 rx=0] PROCESS_CMD enter: load_cmd=1 cmd_len=17 cmd=b'D\r\x00tpi:hello.tap7'
-[TLM 705708339397 dt=671 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:HELLO.TAP' rest_cmd='hello.tap'
-[TLM 705708340075 dt=678 tx=0 rx=0] MOUNT_FILE enter: f_name='/sd/TAP/hello.tap' remounting=False
-[TLM 705708340725 dt=650 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705708341411 dt=686 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705708345658 dt=4247 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705708345709 dt=51 tx=0 rx=0]   /sd unmounted
-[TLM 705708345724 dt=15 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705708345734 dt=10 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705708345760 dt=26 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705708348034 dt=2274 tx=1 rx=0] SEND_MSG enter+loaded: msg='File mounted OK' msg1='hello.tap' st=1 verbose=False force=False
+[TLM 2706544648650 dt=5810834 tx=0 rx=0] PROCESS_CMD enter: load_cmd=1 cmd_len=17 cmd=b'D\r\x00tpi:hello.tap7'
+[TLM 2706544649342 dt=692 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:HELLO.TAP' rest_cmd='hello.tap'
+[TLM 2706544650113 dt=771 tx=0 rx=0] MOUNT_FILE enter: f_name='/sd/TAP/hello.tap' remounting=False
+[TLM 2706544650787 dt=674 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706544651518 dt=731 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706544656883 dt=5365 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706544657004 dt=121 tx=0 rx=0]   /sd unmounted
+[TLM 2706544657033 dt=29 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706544657050 dt=17 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706544657090 dt=40 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706544660535 dt=3445 tx=1 rx=0] SEND_MSG enter+loaded: msg='File mounted OK' msg1='hello.tap' st=1 verbose=False force=False
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 01
-[TLM 705708417926 dt=69892 tx=0 rx=0] SEND_MSG exit
-[TLM 705708418625 dt=699 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705708419921 dt=1296 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:HELLO.TAP'
-[TLM 705708421241 dt=1320 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 1, 35, 0, 0, 0, 0, 13, 0, 109]
+[TLM 2706544728594 dt=68059 tx=0 rx=0] SEND_MSG exit
+[TLM 2706544729274 dt=680 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706544730593 dt=1319 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:HELLO.TAP'
+[TLM 2706544731915 dt=1322 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 1, 37, 0, 0, 0, 0, 13, 0, 107]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E 14 -> 00
+[bus] OUT0E 12 -> 00
 [bus] OUT0E 02 -> 00
 [bus] OUT0E 6D -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 11 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E FC -> 00
+[bus] OUT0E FA -> 00
 [bus] IN0E 00 -> 01
-[TLM 705711001099 dt=2579858 tx=0 rx=0] LVM LOAD enter: pre=[0, 1, 255, 20, 2, 109, 104, 17, 0, 252] f_name=/sd/TAP/hello.tap tap_idx=0 offset=0
+[TLM 2706547311090 dt=2579175 tx=0 rx=0] LVM LOAD enter: pre=[0, 1, 255, 18, 2, 109, 104, 17, 0, 250] f_name=/sd/TAP/hello.tap tap_idx=0 offset=0
 [bus] OUT0E 00 -> 00
 [bus] IN0E 00 -> 00
 [bus] IN0E 00 -> 00
@@ -342,7 +340,7 @@
 [bus] IN0E 00 -> 00
 [bus] IN0E 00 -> C2
 [bus] OUT0E C2 -> 00
-[TLM 705711099300 dt=98201 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
+[TLM 2706547408530 dt=97440 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -350,15 +348,15 @@
 [bus] OUT0E FF -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E 14 -> 00
+[bus] OUT0E 12 -> 00
 [bus] OUT0E 02 -> 00
 [bus] OUT0E 56 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 1E -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 37 -> 00
+[bus] OUT0E 31 -> 00
 [bus] IN0E 00 -> 01
-[TLM 705711219386 dt=120086 tx=0 rx=0] LVM LOAD enter: pre=[255, 1, 255, 20, 2, 86, 104, 30, 0, 55] f_name=/sd/TAP/hello.tap tap_idx=1 offset=21
+[TLM 2706547510877 dt=102347 tx=0 rx=0] LVM LOAD enter: pre=[255, 1, 255, 18, 2, 86, 104, 30, 0, 49] f_name=/sd/TAP/hello.tap tap_idx=1 offset=21
 [bus] OUT0E FF -> 00
 [bus] IN0E 00 -> FF
 [bus] IN0E 00 -> 00
@@ -393,7 +391,7 @@
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 05
 [bus] OUT0E 05 -> 00
-[TLM 705711302864 dt=83478 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
+[TLM 2706547593583 dt=82706 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -401,25 +399,25 @@
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E 39 -> 00
+[bus] OUT0E 38 -> 00
 [bus] OUT0E 03 -> 00
 [bus] OUT0E 7F -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 11 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E C3 -> 00
+[bus] OUT0E C2 -> 00
 [bus] IN0E 00 -> 01
-[TLM 705718179600 dt=6876736 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705718180290 dt=690 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705718180317 dt=27 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705718180355 dt=38 tx=0 rx=0]   /sd unmounted
-[TLM 705718180380 dt=25 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705718180398 dt=18 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705718180438 dt=40 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705718184876 dt=4438 tx=0 rx=0] SAVE_TS enter: f_name='/sd/TAP/hello.tap' append=False
+[TLM 2706554509915 dt=6916332 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706554510594 dt=679 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706554510610 dt=16 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706554510623 dt=13 tx=0 rx=0]   /sd unmounted
+[TLM 2706554510636 dt=13 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706554510646 dt=10 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706554510673 dt=27 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706554513793 dt=3120 tx=0 rx=0] SAVE_TS enter: f_name='/sd/TAP/hello.tap' append=False
 [bus] IN0F 00 -> F7
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 39 -> 00
+[bus] OUT0E 38 -> 00
 [bus] OUT0E 03 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 73 -> 00
@@ -439,12 +437,12 @@
 [bus] OUT0E 1E -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E AD -> 00
-[TLM 705718261370 dt=76494 tx=0 rx=0] SAVE_TS header read: bytes=00 39 03 00 73 61 76 65 64 20 20 20 20 20 1E 00 68 80 1E 00 AD
-[TLM 705718262083 dt=713 tx=0 rx=0] SAVE_TS header ok: BLEN=30
-[TLM 705718262746 dt=663 tx=0 rx=0] SAVE_TS header ok, waiting for data: long=34
+[TLM 2706554590618 dt=76825 tx=0 rx=0] SAVE_TS header read: bytes=00 38 03 00 73 61 76 65 64 20 20 20 20 20 1E 00 68 80 1E 00 AD
+[TLM 2706554591294 dt=676 tx=0 rx=0] SAVE_TS header ok: BLEN=30
+[TLM 2706554591991 dt=697 tx=0 rx=0] SAVE_TS header ok, waiting for data: long=34
 [bus] IN0E 00 -> 01
 [bus] OUT0E FF -> 00
-[bus] OUT0E 39 -> 00
+[bus] OUT0E 38 -> 00
 [bus] OUT0E 03 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 0A -> 00
@@ -477,22 +475,22 @@
 [bus] OUT0E 22 -> 00
 [bus] OUT0E 0D -> 00
 [bus] OUT0E 05 -> 00
-[TLM 705719360984 dt=1098238 tx=0 rx=0] SAVE_TS data read done: 34 bytes
-[TLM 705719361650 dt=666 tx=0 rx=0] SAVE_TS data ok; final status after the write: 55 bytes total
-[TLM 705719362313 dt=663 tx=0 rx=0] SAVE_TS write start: '/sd/TAP/saved.tap' mode=wb
-[TLM 705719362970 dt=657 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705719363648 dt=678 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705719364422 dt=774 tx=0 rx=0] SAVE_TS write done: 55 bytes -> '/sd/TAP/saved.tap'
-[TLM 705719367950 dt=3528 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705719368576 dt=626 tx=0 rx=0]   /sd unmounted
-[TLM 705719369248 dt=672 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705719369916 dt=668 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705719370605 dt=689 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705719371481 dt=876 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705719371494 dt=13 tx=0 rx=0]   /sd unmounted
-[TLM 705719371505 dt=11 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705719371513 dt=8 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705719371544 dt=31 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706555691081 dt=1099090 tx=0 rx=0] SAVE_TS data read done: 34 bytes
+[TLM 2706555691745 dt=664 tx=0 rx=0] SAVE_TS data ok; final status after the write: 55 bytes total
+[TLM 2706555692393 dt=648 tx=0 rx=0] SAVE_TS write start: '/sd/TAP/saved.tap' mode=wb
+[TLM 2706555693041 dt=648 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706555693705 dt=664 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706555694217 dt=512 tx=0 rx=0] SAVE_TS write done: 55 bytes -> '/sd/TAP/saved.tap'
+[TLM 2706555696912 dt=2695 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706555697578 dt=666 tx=0 rx=0]   /sd unmounted
+[TLM 2706555698237 dt=659 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706555698889 dt=652 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706555699548 dt=659 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706555702850 dt=3302 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706555702869 dt=19 tx=0 rx=0]   /sd unmounted
+[TLM 2706555702881 dt=12 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706555702889 dt=8 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706555702913 dt=24 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
@@ -500,14 +498,14 @@
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 08 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 69 -> 00
+[bus] OUT0E 6F -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -522,19 +520,19 @@
 [bus] OUT0E 66 -> 00
 [bus] OUT0E 6F -> 00
 [bus] OUT0E 15 -> 00
-[TLM 705723739061 dt=4367517 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:info\x15'
-[TLM 705723739764 dt=703 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:INFO' rest_cmd='info'
-[TLM 705723740443 dt=679 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:INFO' in_SA_funct=True in_EXT=False
-[TLM 705723741104 dt=661 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:INFO'
-[TLM 705723741769 dt=665 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705723742456 dt=687 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705723742484 dt=28 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705723742499 dt=15 tx=0 rx=0]   /sd unmounted
-[TLM 705723742514 dt=15 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705723742524 dt=10 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705723742564 dt=40 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705723743346 dt=782 tx=0 rx=0] SEND_MSG2 enter: msg_len=454 st=1 expand=True rom_ver=2.3
-[TLM 705723744642 dt=1296 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
+[TLM 2706560107547 dt=4404634 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:info\x15'
+[TLM 2706560108220 dt=673 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:INFO' rest_cmd='info'
+[TLM 2706560108890 dt=670 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:INFO' in_SA_funct=True in_EXT=False
+[TLM 2706560109553 dt=663 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:INFO'
+[TLM 2706560110258 dt=705 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706560110959 dt=701 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706560110980 dt=21 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706560110997 dt=17 tx=0 rx=0]   /sd unmounted
+[TLM 2706560111016 dt=19 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706560111030 dt=14 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706560111086 dt=56 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706560111914 dt=828 tx=0 rx=0] SEND_MSG2 enter: msg_len=526 st=1 expand=True rom_ver=2.5
+[TLM 2706560113211 dt=1297 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 86
 [bus] IN0E 00 -> 01
@@ -580,13 +578,11 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
-[bus] IN0E 00 -> 08
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 7F
 [bus] IN0E 00 -> 20
@@ -616,10 +612,14 @@
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 61
 [bus] IN0E 00 -> 6D
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 46
@@ -632,14 +632,18 @@
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 2E
-[bus] IN0E 00 -> 33
+[bus] IN0E 00 -> 35
 [bus] IN0E 00 -> 2E
-[bus] IN0E 00 -> 31
+[bus] IN0E 00 -> 38
 [bus] IN0E 00 -> 20
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 75
@@ -650,8 +654,10 @@
 [bus] IN0E 00 -> 6F
 [bus] IN0E 00 -> 6E
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 31
 [bus] IN0E 00 -> 2E
 [bus] IN0E 00 -> 32
@@ -659,6 +665,8 @@
 [bus] IN0E 00 -> 2E
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 52
@@ -671,12 +679,16 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 2E
-[bus] IN0E 00 -> 33
+[bus] IN0E 00 -> 35
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 42
@@ -689,15 +701,17 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
-[bus] IN0E 00 -> 35
-[bus] IN0E 00 -> 38
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 39
+[bus] IN0E 00 -> 39
+[bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 63
-[bus] IN0E 00 -> 63
-[bus] IN0E 00 -> 62
-[bus] IN0E 00 -> 63
-[bus] IN0E 00 -> 64
+[bus] IN0E 00 -> 34
+[bus] IN0E 00 -> 33
+[bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 28
 [bus] IN0E 00 -> 48
@@ -706,6 +720,8 @@
 [bus] IN0E 00 -> 44
 [bus] IN0E 00 -> 29
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 42
@@ -718,14 +734,18 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 56
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 2E
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 4C
@@ -738,10 +758,14 @@
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 6C
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 46
@@ -754,8 +778,10 @@
 [bus] IN0E 00 -> 4D
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 31
 [bus] IN0E 00 -> 37
 [bus] IN0E 00 -> 35
@@ -763,6 +789,8 @@
 [bus] IN0E 00 -> 6B
 [bus] IN0E 00 -> 42
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 46
@@ -775,8 +803,10 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 31
 [bus] IN0E 00 -> 2E
 [bus] IN0E 00 -> 34
@@ -797,6 +827,8 @@
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 53
@@ -809,8 +841,10 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 34
 [bus] IN0E 00 -> 30
@@ -831,6 +865,8 @@
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 42
@@ -843,14 +879,18 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 2C
 [bus] IN0E 00 -> 31
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 44
@@ -858,12 +898,16 @@
 [bus] IN0E 00 -> 63
 [bus] IN0E 00 -> 6B
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 2C
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 41
@@ -876,14 +920,18 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 6F
 [bus] IN0E 00 -> 66
 [bus] IN0E 00 -> 66
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 56
@@ -894,12 +942,16 @@
 [bus] IN0E 00 -> 73
 [bus] IN0E 00 -> 65
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 6F
 [bus] IN0E 00 -> 66
 [bus] IN0E 00 -> 66
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 4D
@@ -912,8 +964,10 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 2F
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 41
@@ -929,6 +983,8 @@
 [bus] IN0E 00 -> 61
 [bus] IN0E 00 -> 70
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 42
@@ -941,8 +997,10 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 3A
@@ -960,6 +1018,8 @@
 [bus] IN0E 00 -> 61
 [bus] IN0E 00 -> 6D
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 50
@@ -972,13 +1032,17 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 2F
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 41
 [bus] IN0E 00 -> 50
 [bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 07
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 46
@@ -991,17 +1055,23 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 32
 [bus] IN0E 00 -> 0D
-[TLM 705724438301 dt=693659 tx=4 rx=0] SEND_MSG2 end_char written: 0x03
+[bus] IN0E 00 -> 11
+[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 10
+[bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 03
-[TLM 705724440265 dt=1964 tx=0 rx=0] SEND_MSG2 exit: rx_drained=0
-[TLM 705724440929 dt=664 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:INFO'
-[TLM 705724441577 dt=648 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705724442869 dt=1292 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:INFO'
-[TLM 705724444201 dt=1332 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 8, 0, 105]
+[TLM 2706560449000 dt=335789 tx=2 rx=0] SEND_MSG2 end_char written: 0x03
+[TLM 2706560450314 dt=1314 tx=0 rx=0] SEND_MSG2 exit: rx_drained=0
+[TLM 2706560450979 dt=665 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:INFO'
+[TLM 2706560451629 dt=650 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706560452916 dt=1287 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:INFO'
+[TLM 2706560454223 dt=1307 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 8, 0, 111]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
@@ -1399,22 +1469,22 @@
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 08 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 69 -> 00
+[bus] OUT0E 6F -> 00
 [bus] IN0E 00 -> 01
-[TLM 705746179852 dt=21735651 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705746180549 dt=697 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705746181840 dt=1291 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705746181859 dt=19 tx=0 rx=0]   /sd unmounted
-[TLM 705746181878 dt=19 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705746181889 dt=11 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705746181924 dt=35 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706581953201 dt=21498978 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706581953946 dt=745 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706581955188 dt=1242 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706581955221 dt=33 tx=0 rx=0]   /sd unmounted
+[TLM 2706581955240 dt=19 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706581955251 dt=11 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706581955282 dt=31 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
 [bus] OUT0E 08 -> 00
@@ -1428,11 +1498,11 @@
 [bus] OUT0E 74 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 16 -> 00
-[TLM 705746277881 dt=95957 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
-[TLM 705746278568 dt=687 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
-[TLM 705746279236 dt=668 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
-[TLM 705746279889 dt=653 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
-[TLM 705746280538 dt=649 tx=0 rx=0] PATH enter
+[TLM 2706582049785 dt=94503 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
+[TLM 2706582050519 dt=734 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
+[TLM 2706582051203 dt=684 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
+[TLM 2706582051920 dt=717 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
+[TLM 2706582052652 dt=732 tx=0 rx=0] PATH enter
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 81
 [bus] IN0E 00 -> 01
@@ -1466,26 +1536,27 @@
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 41
 [bus] IN0E 00 -> 50
-[TLM 705746399942 dt=119404 tx=3 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP' st=1 verbose=False force=True
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 00
-[TLM 705746401250 dt=1308 tx=0 rx=0] SEND_MSG exit
-[TLM 705746401904 dt=654 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
-[TLM 705746402586 dt=682 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705746403882 dt=1296 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
-[TLM 705746405204 dt=1322 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 8, 0, 105]
+[TLM 2706582133546 dt=80894 tx=4 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP' st=1 verbose=False force=True
+[TLM 2706582134209 dt=663 tx=0 rx=0] SEND_MSG exit
+[TLM 2706582134871 dt=662 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
+[TLM 2706582135487 dt=616 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706582136836 dt=1349 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
+[TLM 2706582138104 dt=1268 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 8, 0, 111]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 06 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 67 -> 00
+[bus] OUT0E 61 -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -1498,11 +1569,11 @@
 [bus] OUT0E 63 -> 00
 [bus] OUT0E 64 -> 00
 [bus] OUT0E 12 -> 00
-[TLM 705750518395 dt=4113191 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=10 cmd=b'D\x06\x00tpi:cd\x12'
-[TLM 705750519223 dt=828 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:CD' rest_cmd='cd'
-[TLM 705750519920 dt=697 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:CD' in_SA_funct=True in_EXT=False
-[TLM 705750520575 dt=655 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:CD'
-[TLM 705750521234 dt=659 tx=0 rx=0] CDIR enter
+[TLM 2706586288123 dt=4150019 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=10 cmd=b'D\x06\x00tpi:cd\x12'
+[TLM 2706586288821 dt=698 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:CD' rest_cmd='cd'
+[TLM 2706586289511 dt=690 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:CD' in_SA_funct=True in_EXT=False
+[TLM 2706586290170 dt=659 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:CD'
+[TLM 2706586290867 dt=697 tx=0 rx=0] CDIR enter
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 86
 [bus] IN0E 00 -> 01
@@ -1583,7 +1654,7 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
@@ -1592,17 +1663,13 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 47
 [bus] IN0E 00 -> 41
 [bus] IN0E 00 -> 4D
 [bus] IN0E 00 -> 45
 [bus] IN0E 00 -> 53
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 0D
@@ -1658,7 +1725,7 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 43
 [bus] IN0E 00 -> 68
@@ -1723,23 +1790,23 @@
 [bus] OUT0E 6E -> 00
 [bus] IN0E 00 -> 6E
 [bus] IN0E 00 -> 03
-[TLM 705751317110 dt=795876 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:CD'
-[TLM 705751317793 dt=683 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705751319019 dt=1226 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:CD'
-[TLM 705751320367 dt=1348 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 6, 0, 103]
+[TLM 2706587088622 dt=797755 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:CD'
+[TLM 2706587089323 dt=701 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706587090636 dt=1313 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:CD'
+[TLM 2706587091982 dt=1346 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 6, 0, 97]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 08 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 69 -> 00
+[bus] OUT0E 6F -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -1754,11 +1821,11 @@
 [bus] OUT0E 74 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 16 -> 00
-[TLM 705758577958 dt=7257591 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
-[TLM 705758578643 dt=685 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
-[TLM 705758579305 dt=662 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
-[TLM 705758579961 dt=656 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
-[TLM 705758580617 dt=656 tx=0 rx=0] PATH enter
+[TLM 2706594349336 dt=7257354 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
+[TLM 2706594350019 dt=683 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
+[TLM 2706594350693 dt=674 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
+[TLM 2706594351349 dt=656 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
+[TLM 2706594352008 dt=659 tx=0 rx=0] PATH enter
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 81
 [bus] IN0E 00 -> 01
@@ -1792,26 +1859,27 @@
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 41
 [bus] IN0E 00 -> 50
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 00
-[TLM 705758697686 dt=117069 tx=2 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP' st=1 verbose=False force=True
-[TLM 705758698346 dt=660 tx=0 rx=0] SEND_MSG exit
-[TLM 705758698996 dt=650 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
-[TLM 705758699640 dt=644 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705758700920 dt=1280 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
-[TLM 705758702226 dt=1306 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 8, 0, 105]
+[TLM 2706594435297 dt=83289 tx=2 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP' st=1 verbose=False force=True
+[TLM 2706594435956 dt=659 tx=0 rx=0] SEND_MSG exit
+[TLM 2706594436612 dt=656 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
+[TLM 2706594437264 dt=652 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706594438564 dt=1300 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
+[TLM 2706594439939 dt=1375 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 8, 0, 111]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 06 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 67 -> 00
+[bus] OUT0E 61 -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -1824,11 +1892,11 @@
 [bus] OUT0E 63 -> 00
 [bus] OUT0E 64 -> 00
 [bus] OUT0E 12 -> 00
-[TLM 705762797600 dt=4095374 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=10 cmd=b'D\x06\x00tpi:cd\x12'
-[TLM 705762798293 dt=693 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:CD' rest_cmd='cd'
-[TLM 705762798971 dt=678 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:CD' in_SA_funct=True in_EXT=False
-[TLM 705762799630 dt=659 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:CD'
-[TLM 705762800410 dt=780 tx=0 rx=0] CDIR enter
+[TLM 2706598567799 dt=4127860 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=10 cmd=b'D\x06\x00tpi:cd\x12'
+[TLM 2706598568483 dt=684 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:CD' rest_cmd='cd'
+[TLM 2706598569191 dt=708 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:CD' in_SA_funct=True in_EXT=False
+[TLM 2706598569851 dt=660 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:CD'
+[TLM 2706598570500 dt=649 tx=0 rx=0] CDIR enter
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 86
 [bus] IN0E 00 -> 01
@@ -1909,7 +1977,7 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
@@ -1918,17 +1986,13 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 01
 [bus] IN0E 00 -> 47
 [bus] IN0E 00 -> 41
 [bus] IN0E 00 -> 4D
 [bus] IN0E 00 -> 45
 [bus] IN0E 00 -> 53
-[bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 0D
@@ -1984,7 +2048,7 @@
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 43
 [bus] IN0E 00 -> 68
@@ -2266,31 +2330,31 @@
 [bus] IN0E 00 -> 53
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 03
-[TLM 705763877160 dt=1076750 tx=0 rx=0] ChangeDir enter: path='GAMES' SDactive=False
-[TLM 705763877827 dt=667 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705763878517 dt=690 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705763879924 dt=1407 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705763879938 dt=14 tx=0 rx=0]   /sd unmounted
-[TLM 705763879952 dt=14 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705763879963 dt=11 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705763880000 dt=37 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705763880659 dt=659 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:CD'
-[TLM 705763881306 dt=647 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705763882587 dt=1281 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:CD'
-[TLM 705763883886 dt=1299 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 6, 0, 103]
+[TLM 2706599454410 dt=883910 tx=0 rx=0] ChangeDir enter: path='GAMES' SDactive=False
+[TLM 2706599455064 dt=654 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706599455743 dt=679 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706599461128 dt=5385 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706599461149 dt=21 tx=0 rx=0]   /sd unmounted
+[TLM 2706599461166 dt=17 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706599461176 dt=10 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706599461206 dt=30 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706599461866 dt=660 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:CD'
+[TLM 2706599462511 dt=645 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706599463788 dt=1277 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:CD'
+[TLM 2706599465076 dt=1288 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 6, 0, 97]
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 08 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 69 -> 00
+[bus] OUT0E 6F -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -2305,11 +2369,11 @@
 [bus] OUT0E 74 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 16 -> 00
-[TLM 705770917962 dt=7034076 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
-[TLM 705770918795 dt=833 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
-[TLM 705770919595 dt=800 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
-[TLM 705770920393 dt=798 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
-[TLM 705770921182 dt=789 tx=0 rx=0] PATH enter
+[TLM 2706606668139 dt=7203063 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=12 cmd=b'D\x08\x00tpi:path\x16'
+[TLM 2706606668843 dt=704 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:PATH' rest_cmd='path'
+[TLM 2706606669539 dt=696 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:PATH' in_SA_funct=True in_EXT=False
+[TLM 2706606670239 dt=700 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:PATH'
+[TLM 2706606670914 dt=675 tx=0 rx=0] PATH enter
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 81
 [bus] IN0E 00 -> 01
@@ -2349,11 +2413,12 @@
 [bus] IN0E 00 -> 4D
 [bus] IN0E 00 -> 45
 [bus] IN0E 00 -> 53
-[bus] IN0E 00 -> 00[TLM 705771055978 dt=134796 tx=3 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP/GAMES' st=1 verbose=False force=True
-
-[TLM 705771056777 dt=799 tx=0 rx=0] SEND_MSG exit
-[TLM 705771057595 dt=818 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
-[TLM 705771058486 dt=891 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705771060060 dt=1574 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
-[TLM 705771061642 dt=1582 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 8, 0, 105]
+[bus] IN0E 00 -> 0D
+[bus] IN0E 00 -> 00
+[TLM 2706606769525 dt=98611 tx=2 rx=0] SEND_MSG enter+loaded: msg='Current working dir is: ' msg1='/TAP/GAMES' st=1 verbose=False force=True
+[TLM 2706606770192 dt=667 tx=0 rx=0] SEND_MSG exit
+[TLM 2706606770839 dt=647 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:PATH'
+[TLM 2706606771501 dt=662 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706606772796 dt=1295 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:PATH'
+[TLM 2706606774130 dt=1334 tx=1 rx=0] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 8, 0, 111]
 [pico_host] emulator disconnected (underruns: 0)

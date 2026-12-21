@@ -1,15 +1,15 @@
 [TS.tspico] BUILD_VERSION = unknown (no buildinfo)
-[TLM 705654359678 dt=0 tx=? rx=?] LOAD_CONFIG enter: build=58ccbcd (HEAD)
-[pico_host] TS-Pico firmware 58ccbcd (HEAD); flash and card in /tmp/fuse-tspico-root
+[TLM 2706527025343 dt=0 tx=? rx=?] LOAD_CONFIG enter: build=992c430 (HEAD)[pico_host] TS-Pico firmware 992c430 (HEAD); flash and card in /tmp/fuse-tspico-root
+
 [pico_host] listening on tcp 127.0.0.1:2068
 [pico_host] listening on unix /tmp/tspico_bridge.sock
-[TLM 705654364332 dt=4654 tx=? rx=?] ACTIVATE_SD enter
-[TLM 705654364372 dt=40 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705654570658 dt=206286 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705654570730 dt=72 tx=0 rx=0]   /sd unmounted
-[TLM 705654570753 dt=23 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705654570768 dt=15 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705654570801 dt=33 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706527029894 dt=4551 tx=? rx=?] ACTIVATE_SD enter
+[TLM 2706527029932 dt=38 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706527236822 dt=206890 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706527236875 dt=53 tx=0 rx=0]   /sd unmounted
+[TLM 2706527236891 dt=16 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706527236898 dt=7 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706527236930 dt=32 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
 [pico_host] emulator connected (tcp 127.0.0.1:2068)
 [bus] HELLO 01 -> 01
 [bus] OUT0F 03 -> 00
@@ -18,15 +18,15 @@
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E 55 -> 00
+[bus] OUT0E 54 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 6D -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 11 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E BF -> 00
+[bus] OUT0E BE -> 00
 [bus] IN0E 00 -> 01
-[TLM 705656048843 dt=1478042 tx=0 rx=0] LVM LOAD enter: pre=[0, 1, 255, 85, 0, 109, 104, 17, 0, 191] f_name= tap_idx=0 offset=0
+[TLM 2706528689552 dt=1452622 tx=0 rx=0] LVM LOAD enter: pre=[0, 1, 255, 84, 0, 109, 104, 17, 0, 190] f_name= tap_idx=0 offset=0
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 00 -> 00
@@ -50,7 +50,7 @@
 [bus] IN0E 00 -> 00
 [bus] IN0E 00 -> 19
 [bus] OUT0E 19 -> 00
-[TLM 705656056492 dt=7649 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
+[TLM 2706528697364 dt=7812 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -58,15 +58,15 @@
 [bus] OUT0E FF -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E 55 -> 00
+[bus] OUT0E 54 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 56 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 55 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 3F -> 00
+[bus] OUT0E 3E -> 00
 [bus] IN0E 00 -> 01
-[TLM 705656060991 dt=4499 tx=0 rx=0] LVM LOAD enter: pre=[255, 1, 255, 85, 0, 86, 104, 85, 0, 63] f_name= tap_idx=1 offset=21
+[TLM 2706528702466 dt=5102 tx=0 rx=0] LVM LOAD enter: pre=[255, 1, 255, 84, 0, 86, 104, 85, 0, 62] f_name= tap_idx=1 offset=21
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E FF -> 00
@@ -158,21 +158,21 @@
 [bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 31
 [bus] OUT0E 31 -> 00
-[TLM 705656081204 dt=20213 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
+[TLM 2706528721382 dt=18916 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 07 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 66 -> 00
+[bus] OUT0E 60 -> 00
 [bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
@@ -186,22 +186,22 @@
 [bus] OUT0E 69 -> 00
 [bus] OUT0E 72 -> 00
 [bus] OUT0E 6B -> 00
-[TLM 705656087623 dt=6419 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=11 cmd=b'D\x07\x00tpi:dirk'
+[TLM 2706528727776 dt=6394 tx=0 rx=0] PROCESS_CMD enter: load_cmd=0 cmd_len=11 cmd=b'D\x07\x00tpi:dirk'
+[TLM 2706528728423 dt=647 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:DIR' rest_cmd='dir'
 [bus] IN0F 00 -> 00
-[TLM 705656088283 dt=660 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:DIR' rest_cmd='dir'
-[TLM 705656088928 dt=645 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:DIR' in_SA_funct=True in_EXT=False
-[TLM 705656089569 dt=641 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:DIR'
-[TLM 705656090215 dt=646 tx=0 rx=0] DIR enter: par1=0 par2=0 files=1 lista_len=160
-[TLM 705656090863 dt=648 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705656091527 dt=664 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705656091964 dt=437 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705656091975 dt=11 tx=0 rx=0]   /sd unmounted
-[TLM 705656091984 dt=9 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705656091989 dt=5 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705656092009 dt=20 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705656092656 dt=647 tx=0 rx=0] DIR par1=0 — regular listing via SEND_MSG2
-[TLM 705656093308 dt=652 tx=0 rx=0] SEND_MSG2 enter: msg_len=148 st=1 expand=False rom_ver=2.3
-[TLM 705656094592 dt=1284 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
+[TLM 2706528729074 dt=651 tx=0 rx=0] PROCESS_CMD SAVE branch: cmd_word='TPI:DIR' in_SA_funct=True in_EXT=False
+[TLM 2706528729720 dt=646 tx=0 rx=0] PROCESS_CMD dispatching SA_funct: cmd_word='TPI:DIR'
+[TLM 2706528730365 dt=645 tx=0 rx=0] DIR enter: par1=0 par2=0 files=1 lista_len=160
+[TLM 2706528731009 dt=644 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706528731667 dt=658 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706528731780 dt=113 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706528731788 dt=8 tx=0 rx=0]   /sd unmounted
+[TLM 2706528731797 dt=9 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706528731803 dt=6 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706528731819 dt=16 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
+[TLM 2706528732456 dt=637 tx=0 rx=0] DIR par1=0 — regular listing via SEND_MSG2
+[TLM 2706528733105 dt=649 tx=0 rx=0] SEND_MSG2 enter: msg_len=148 st=1 expand=False rom_ver=2.5
+[TLM 2706528734375 dt=1270 tx=0 rx=0] SEND_MSG2 inline-wrt start: header+MQ_READY done
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 86
 [bus] IN0E 00 -> 01
@@ -276,11 +276,11 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 20
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 46
 [bus] IN0E 00 -> 69
 [bus] IN0E 00 -> 6C
@@ -313,18 +313,18 @@
 [bus] IN0E 00 -> 69
 [bus] IN0E 00 -> 7A
 [bus] IN0E 00 -> 65
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 05
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 09
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 30
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
-[bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 09
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 66
 [bus] IN0E 00 -> 75
@@ -354,33 +354,33 @@
 [bus] IN0E 00 -> 20
 [bus] IN0E 00 -> 6B
 [bus] IN0E 00 -> 42
-[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 11
 [bus] IN0E 00 -> 08
 [bus] IN0E 00 -> 10
 [bus] IN0E 00 -> 08
+[bus] IN0E 00 -> 0D
 [bus] IN0E 00 -> 03
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
-[TLM 705656120390 dt=25798 tx=3 rx=0] SEND_MSG2 end_char written: 0x03
-[TLM 705656121668 dt=1278 tx=0 rx=0] SEND_MSG2 exit: rx_drained=1
-[TLM 705656122319 dt=651 tx=0 rx=0] DIR SEND_MSG2 returned
-[TLM 705656122978 dt=659 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:DIR'
-[TLM 705656123616 dt=638 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
-[TLM 705656124888 dt=1272 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:DIR'
+[TLM 2706528761018 dt=26643 tx=2 rx=0] SEND_MSG2 end_char written: 0x03
+[TLM 2706528762297 dt=1279 tx=0 rx=0] SEND_MSG2 exit: rx_drained=1
+[TLM 2706528762942 dt=645 tx=0 rx=0] DIR SEND_MSG2 returned
+[TLM 2706528763583 dt=641 tx=0 rx=0] PROCESS_CMD SA_funct returned: cmd_word='TPI:DIR'
+[TLM 2706528764221 dt=638 tx=0 rx=0] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706528765491 dt=1270 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=0 cmd='TPI:DIR'
 [bus] IN0F 00 -> FF
 [bus] OUT0E 42 -> 00
 [bus] OUT0E 01 -> 00
-[bus] OUT0E 23 -> 00
+[bus] OUT0E 25 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 10 -> 00
+[TLM 2706528766781 dt=1290 tx=1 rx=4] main loop: PROCESS_CMD returned: pre=[66, 0, 37, 0, 0, 0, 0, 7, 0, 96]
 [bus] OUT0E 00 -> 00
-[bus] OUT0E 70 -> 00
-[bus] IN0E 00 -> 01[TLM 705656126183 dt=1295 tx=0 rx=4] main loop: PROCESS_CMD returned: pre=[66, 0, 35, 0, 0, 0, 0, 7, 0, 102]
-
+[bus] OUT0E 76 -> 00
+[bus] IN0E 00 -> 01
 [bus] IN0F 00 -> F7
 [bus] OUT0E 44 -> 00
 [bus] OUT0E 10 -> 00
@@ -402,41 +402,39 @@
 [bus] OUT0E 61 -> 00
 [bus] OUT0E 70 -> 00
 [bus] OUT0E 5D -> 00
-[TLM 705656129421 dt=3238 tx=0 rx=0] PROCESS_CMD enter: load_cmd=1 cmd_len=20 cmd=b'D\x10\x00tpi:fusedata.tap]'
-[TLM 705656130063 dt=642 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:FUSEDATA.TAP' rest_cmd='fusedata.tap'
+[TLM 2706528770638 dt=3857 tx=0 rx=0] PROCESS_CMD enter: load_cmd=1 cmd_len=20 cmd=b'D\x10\x00tpi:fusedata.tap]'
+[TLM 2706528771283 dt=645 tx=0 rx=0] PROCESS_CMD parsed: cmd_exec='TPI:FUSEDATA.TAP' rest_cmd='fusedata.tap'
 [bus] IN0F 00 -> 00
-[TLM 705656130718 dt=655 tx=0 rx=0] MOUNT_FILE enter: f_name='/sd/TAP/fusedata.tap' remounting=False
-[TLM 705656131365 dt=647 tx=0 rx=0] ACTIVATE_SD enter
-[TLM 705656132020 dt=655 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
-[TLM 705656134096 dt=2076 tx=0 rx=0] DEACTIVATE_SD enter
-[TLM 705656134108 dt=12 tx=0 rx=0]   /sd unmounted
-[TLM 705656134122 dt=14 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
-[TLM 705656134129 dt=7 tx=0 rx=0] ACTIVATE_MQ enter
-[TLM 705656134156 dt=27 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
-[TLM 705656136188 dt=2032 tx=1 rx=0] SEND_MSG enter+loaded: msg='File mounted OK' msg1='fusedata.tap' st=1 verbose=False force=False
+[TLM 2706528771944 dt=661 tx=0 rx=0] MOUNT_FILE enter: f_name='/sd/TAP/fusedata.tap' remounting=False
+[TLM 2706528772591 dt=647 tx=0 rx=0] ACTIVATE_SD enter
+[TLM 2706528773241 dt=650 tx=0 rx=0] ACTIVATE_SD exit: SD mounted at /sd (attempt 1)
+[TLM 2706528774981 dt=1740 tx=0 rx=0] DEACTIVATE_SD enter
+[TLM 2706528774993 dt=12 tx=0 rx=0]   /sd unmounted
+[TLM 2706528775002 dt=9 tx=0 rx=0] DEACTIVATE_SD exit: SD bus released
+[TLM 2706528775008 dt=6 tx=0 rx=0] ACTIVATE_MQ enter
+[TLM 2706528775022 dt=14 tx=0 rx=0] ACTIVATE_MQ exit: SM active, Y=BUSY (TX FIFO empty)
 [bus] IN0F 00 -> FF
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
-[TLM 705656138101 dt=1913 tx=0 rx=0] SEND_MSG exit
-[TLM 705656138737 dt=636 tx=0 rx=1] PROCESS_CMD draining tx_fifo at exit
-[TLM 705656139380 dt=643 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=1 cmd='TPI:FUSEDATA.TAP'
+[TLM 2706528776702 dt=1680 tx=1 rx=0] SEND_MSG enter+loaded: msg='File mounted OK' msg1='fusedata.tap' st=1 verbose=False force=False
+[TLM 2706528777350 dt=648 tx=0 rx=1] SEND_MSG exit
+[TLM 2706528777358 dt=8 tx=0 rx=1] PROCESS_CMD draining tx_fifo at exit
+[TLM 2706528778016 dt=658 tx=0 rx=0] PROCESS_CMD exit: drain_tx=0 drain_rx=1 cmd='TPI:FUSEDATA.TAP'
 [bus] IN0F 00 -> FF
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E A2 -> 00
+[bus] OUT0E 91 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E C2 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 11 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E E7 -> 00
+[bus] OUT0E D4 -> 00
+[TLM 2706528779293 dt=1277 tx=1 rx=4] main loop: PROCESS_CMD returned: pre=[66, 1, 37, 0, 0, 0, 0, 16, 0, 118]
 [bus] IN0E 00 -> 01
-[TLM 705656140671 dt=1291 tx=0 rx=4] main loop: PROCESS_CMD returned: pre=[66, 1, 35, 0, 0, 0, 0, 16, 0, 112]
-[TLM 705656140726 dt=55 tx=0 rx=0] LVM LOAD enter: pre=[0, 1, 255, 162, 0, 194, 104, 17, 0, 231] f_name=/sd/TAP/fusedata.tap tap_idx=0 offset=0
-[bus] IN0F 00 -> 00
-[bus] IN0F 00 -> FF
+[TLM 2706528779316 dt=23 tx=1 rx=0] LVM LOAD enter: pre=[0, 1, 255, 145, 0, 194, 104, 17, 0, 212] f_name=/sd/TAP/fusedata.tap tap_idx=0 offset=0
 [bus] OUT0E 00 -> 00
 [bus] IN0E 00 -> 00
 [bus] IN0E 00 -> 03
@@ -458,7 +456,7 @@
 [bus] IN0E 00 -> 80
 [bus] IN0E 00 -> A1
 [bus] OUT0E A1 -> 00
-[TLM 705656147703 dt=6977 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
+[TLM 2706528784746 dt=5430 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -466,15 +464,15 @@
 [bus] OUT0E FF -> 00
 [bus] OUT0E 01 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E A2 -> 00
+[bus] OUT0E 91 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 40 -> 00
 [bus] OUT0E 9C -> 00
 [bus] OUT0E E8 -> 00
 [bus] OUT0E 03 -> 00
-[bus] OUT0E 94 -> 00
+[bus] OUT0E A7 -> 00
 [bus] IN0E 00 -> 01
-[TLM 705656152191 dt=4488 tx=1 rx=0] LVM LOAD enter: pre=[255, 1, 255, 162, 0, 64, 156, 232, 3, 148] f_name=/sd/TAP/fusedata.tap tap_idx=1 offset=21
+[TLM 2706528788654 dt=3908 tx=1 rx=0] LVM LOAD enter: pre=[255, 1, 255, 145, 0, 64, 156, 232, 3, 167] f_name=/sd/TAP/fusedata.tap tap_idx=1 offset=21
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E FF -> 00
@@ -1481,7 +1479,7 @@
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 9F
 [bus] OUT0E 9F -> 00
-[TLM 705656315457 dt=163266 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
+[TLM 2706528954173 dt=165519 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -1489,15 +1487,15 @@
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 02 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E A5 -> 00
+[bus] OUT0E 93 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E C2 -> 00
 [bus] OUT0E 68 -> 00
 [bus] OUT0E 11 -> 00
 [bus] OUT0E 00 -> 00
-[bus] OUT0E E3 -> 00
+[bus] OUT0E D5 -> 00
 [bus] IN0E 00 -> 01
-[TLM 705656320597 dt=5140 tx=0 rx=0] LVM LOAD enter: pre=[0, 2, 255, 165, 0, 194, 104, 17, 0, 227] f_name=/sd/TAP/fusedata.tap tap_idx=0 offset=0
+[TLM 2706528958010 dt=3837 tx=1 rx=0] LVM LOAD enter: pre=[0, 2, 255, 147, 0, 194, 104, 17, 0, 213] f_name=/sd/TAP/fusedata.tap tap_idx=0 offset=0
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E 00 -> 00
@@ -1521,7 +1519,7 @@
 [bus] IN0E 00 -> 80
 [bus] IN0E 00 -> A1
 [bus] OUT0E A1 -> 00
-[TLM 705656328726 dt=8129 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
+[TLM 2706528965791 dt=7781 tx=2 rx=0] LVM LOAD exit: tap_idx=1 offset=21
 [bus] IN0E 00 -> 01
 [bus] OUT0F 03 -> 00
 [bus] IN0F 00 -> 00
@@ -1529,15 +1527,15 @@
 [bus] OUT0E FF -> 00
 [bus] OUT0E 02 -> 00
 [bus] OUT0E FF -> 00
-[bus] OUT0E A5 -> 00
+[bus] OUT0E 93 -> 00
 [bus] OUT0E 00 -> 00
 [bus] OUT0E 40 -> 00
 [bus] OUT0E 9C -> 00
 [bus] OUT0E E8 -> 00
 [bus] OUT0E 03 -> 00
-[bus] OUT0E 90 -> 00
+[bus] OUT0E A6 -> 00
 [bus] IN0E 00 -> 01
-[TLM 705656333867 dt=5141 tx=0 rx=0] LVM LOAD enter: pre=[255, 2, 255, 165, 0, 64, 156, 232, 3, 144] f_name=/sd/TAP/fusedata.tap tap_idx=1 offset=21
+[TLM 2706528970891 dt=5100 tx=0 rx=0] LVM LOAD enter: pre=[255, 2, 255, 147, 0, 64, 156, 232, 3, 166] f_name=/sd/TAP/fusedata.tap tap_idx=1 offset=21
 [bus] IN0F 00 -> 00
 [bus] IN0F 00 -> FF
 [bus] OUT0E FF -> 00
@@ -2544,6 +2542,6 @@
 [bus] IN0E 00 -> 54
 [bus] IN0E 00 -> 9F
 [bus] OUT0E 9F -> 00
-[TLM 705656500079 dt=166212 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
+[TLM 2706529136742 dt=165851 tx=2 rx=0] LVM LOAD exit: tap_idx=0 offset=0
 [bus] IN0E 00 -> 01
 [pico_host] emulator disconnected (underruns: 0)

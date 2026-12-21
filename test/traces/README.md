@@ -1,15 +1,17 @@
 # Reference bridge traces
 
-Recorded 2026-10-30 for PLAN.md Phase 0. These are the fixtures that Phase 1's C test driver replays through `bridge_frame()`, and that Phase 4 compares the P4 against.
+Recorded 2026-10-30 for PLAN.md Phase 0, and again on 2026-12-20 for firmware v2.5.8 and ROM 2.5. These are the fixtures that Phase 1's C test driver replays through `bridge_frame()`, and that Phase 4 compares the P4 against.
 
 Both runs use the real TS-Pico firmware under `pico_host.py` with `TSPICO_TRACE=1`. Both passed every check, finished with `underruns: 0`, and had no firmware exception.
 
 | Fixture | Emulator | Script | Covers | Frames |
 |---|---|---|---|---|
-| `fuse-smoke.*` | fuse-tspico `tspico-v1.10.0-1`, headless (`--with-null-ui --with-audio-driver=null --enable-automation`) | firmware `tools/emu/fuse_smoke.py` | boot, HELLO, `LOAD ""` of a test program served as `/assets/nofile.tap`, which runs `CAT`, mounts `tpi:fusedata.tap`, `LOAD "" CODE 40000`, `VERIFY` | 2,486 |
-| `zesarux-smoke.*` | zesarux-tspico lab build (`~/Documents/github/zesarux-tspico-lab/work/zesarux-tspico`, built 2026-10-04) | firmware `tools/emu/smoke.py` | `CAT`; mount and `LOAD` a BASIC TAP; **`SAVE "saved"`**; `SAVE "tpi:info"`; the virtual printer (`tpi:picopt`, `LPRINT`); the `tpi:cd` menu, cancelled and used | 2,192 |
+| `fuse-smoke.*` | fuse-tspico `tspico-v1.10.0-1`, headless (`--with-null-ui --with-audio-driver=null --enable-automation`) | firmware `tools/emu/fuse_smoke.py` | boot, HELLO, `LOAD ""` of a test program served as `/assets/nofile.tap`, which runs `CAT`, mounts `tpi:fusedata.tap`, `LOAD "" CODE 40000`, `VERIFY` | 2,484 |
+| `zesarux-smoke.*` | zesarux-tspico lab build (`~/Documents/github/zesarux-tspico-lab/work/zesarux-tspico`, built 2026-10-04) | firmware `tools/emu/smoke.py` | `CAT`; mount and `LOAD` a BASIC TAP; **`SAVE "saved"`**; `SAVE "tpi:info"`; the virtual printer (`tpi:picopt`, `LPRINT`); the `tpi:cd` menu, cancelled and used | 2,257 |
 
-Firmware: tspico-firmware-build `v2.3.1` (`58ccbcd`), from the `firmware` submodule, with `tools/build-basic.sh` run first to generate `src/assets/*.tap` (git-ignored there).
+Firmware: tspico-firmware-build `v2.5.8` (`992c430`), from the `firmware` submodule, with ROM 2.5 (`TSPICO-25.ROM`), with `tools/build-basic.sh` run first to generate `src/assets/*.tap` (git-ignored there).
+
+**v2.5.8.** Both sessions pass on it: `fuse_smoke.py` its 6 checks, `smoke.py` 13 (it now also checks the status screen's ROM line, the version ROM 2.5 sends in the pre-header). The seeds didn't change. On the P4 (`tools/p4/capture_load.py`, `tools/p4/zesarux_smoke.py`) both give the same frames, compared with `compare_frames.py --timing`: 2,451 and 2,160. The v2.3.1 traces are in git history (`git show 56c87a6~:test/traces/fuse-smoke.frames`).
 
 **Why two emulators.** The plan names fuse-tspico + `pico_host` as the bridge reference. Fuse has no remote control, and its debugger can't answer SAVE's "press any key", so `fuse_smoke.py` leaves SAVE out. The SAVE session therefore comes from ZEsarUX, the other bridge-v1 client. Bridge traces don't depend on which emulator sent the frames, but if a Fuse-recorded SAVE is wanted, the Fuse debugger script needs a way to press a key through the keyboard port.
 
