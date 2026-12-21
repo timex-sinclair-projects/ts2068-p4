@@ -1,0 +1,112 @@
+/* picovideo.h: a PicoVideo board on the TS2068's bus, as its firmware 4.6
+   answers it (timex-sinclair-projects/picovideo, coreB/busMain.c and
+   coreV/displayProc80.c): ULAplus, its registers, and the modes it adds.
+
+   The board watches the bus and draws its own picture; fitted, the
+   machine's renderer (ts2068.c's beam_copy_pv) draws that picture rather
+   than the SCLD's, in Fuse's colours until the palette is on. Software
+   that doesn't know the board mostly looks the same: modes 0, 1, 2 and 6
+   are the SCLD's, but 64 columns has no BRIGHT and the border is port
+   FE's in every mode. Its modes come from port FF too, so OUT 255,7
+   gives mode 7. What the board adds:
+
+     ULAplus      ports BF3Bh (register) and FF3Bh (data), all 16 bits of
+                  the address: 64 palette entries, GGGRRRBB, at 00h-3Fh;
+                  register 40h turns the palette on. The attribute's bits
+                  6-7 pick one of four 16-entry tables, ink 0-7 and paper
+                  8-15, FLASH and BRIGHT no longer doing what they say;
+                  the border is the paper entry of table 0.
+     41h          with the palette on, the mode: 0 follows port FF, 80h
+                  forces mode 0, anything else forces its low nibble
+     mode 7       64 columns, each 8 pixels with its own display file's
+                  attribute (mode 6 uses port FF's one colour pair)
+     42h          Speccy Black: bright black as black. Fuse's colours have
+                  bright black black already, so it changes nothing here.
+     43h-48h      stored and read back as the board does: the write-
+                  through switch (43h), the font index and font (44h-46h),
+                  the quad-colour table (47h), the screen copy (48h).
+                  Not yet drawn: the font's 80 columns (mode 5), quad
+                  colour (mode 3), and writes through to DF2; those
+                  modes show DF1 as mode 0. The font starts empty, not
+                  the board's VGA font.
+     7Fh          the firmware's version, 46h
+     port 20h     IN: VGA sync, VSYNC bit 7 and HSYNC bit 6, low during
+                  the pulse (640 x 480 at 60 Hz, from emulated time), and
+                  bit 0 once anything has been written to the port
+     port 21h     IN: the last byte written to it
+
+   Off, none of these ports answer (they read FFh) and nothing changes. */
+
+#ifndef PICOVIDEO_H
+#define PICOVIDEO_H
+
+#include <stdint.h>
+
+#define PICOVIDEO_VERSION 0x46
+
+typedef struct {
+  int on;                       /* the board fitted */
+  uint8_t reg;                  /* BF3Bh: the register selected */
+  uint8_t colors[ 64 ];         /* the ULAplus palette, GGGRRRBB */
+  uint8_t enable;               /* 40h */
+  uint8_t vmode;                /* 41h */
+  uint8_t speccy_black;         /* 42h */
+  uint8_t mirror;               /* 43h */
+  uint16_t index;               /* 44h, 45h: font, quad colour, screen copy */
+  uint8_t font[ 2048 ];         /* 46h */
+  uint8_t quad[ 4 ];            /* 47h */
+  uint8_t text_port, text_status;       /* port 20h */
+  uint8_t test_port;            /* port 21h */
+} picovideo_t;
+
+extern picovideo_t picovideo;
+
+/* Power-on state. The board can't see the 2068's resets, only its power,
+   so this is for a hard reset; the board stays fitted or not. */
+void picovideo_reset( void );
+
+/* An IN or OUT the board answers: 1 (and *b for an IN), or 0 if it isn't
+   one of its ports. screen is HOME RAM from 4000h, for the screen copy
+   (48h); tstate_count the T-states since the hard reset, for port 20h's sync. */
+int picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
+                  uint64_t tstate_count );
+int picovideo_out( uint16_t port, uint8_t b );
+
+/* The mode the board shows, 0-15, for port FF's value: port FF's mode
+   unless the palette is on and 41h forces one */
+static inline int
+picovideo_mode( uint8_t dec )
+{
+  if( picovideo.enable && picovideo.vmode ) return picovideo.vmode & 0x0f;
+  return dec & 0x07;
+}
+
+/* The palette in use: the board fitted and 40h non-zero */
+static inline int
+picovideo_ulaplus( void )
+{
+  return picovideo.on && picovideo.enable;
+}
+
+/* An attribute's ink and paper from the palette, as GGGRRRBB */
+static inline void
+picovideo_attr( uint8_t attr, uint8_t *ink, uint8_t *paper )
+{
+  int table = ( attr & 0xc0 ) >> 2;
+  *ink = picovideo.colors[ table | ( attr & 0x07 ) ];
+  *paper = picovideo.colors[ table | 8 | ( ( attr >> 3 ) & 0x07 ) ];
+}
+
+/* The attribute 64 columns stands for on the board: ink port FF's bits
+   3-5, paper their complement, no BRIGHT (video_decode.h) */
+static inline uint8_t
+picovideo_64_attr( uint8_t dec )
+{
+  return ( ( ~dec ) & 0x38 ) | ( ( dec >> 3 ) & 0x07 );
+}
+
+/* The 2068's 16 colours as GGGRRRBB, for a line with some of each:
+   normal at level 5 of 7 (blue 2 of 3), as Fuse's 192 of 255 rounds */
+extern const uint8_t picovideo_rgb332[ 16 ];
+
+#endif /* PICOVIDEO_H */

@@ -75,19 +75,27 @@ void ts2068_set_keyboard( const uint8_t rows[8] );
 void ts2068_set_joystick( int which, uint8_t bits );
 
 /* The screen at the end of the last frame, 640 x 240, one byte per pixel:
-   the colour 0-15 (8-15 bright). The 512-wide picture with a 64-pixel
+   the colour 0-15 (8-15 bright), or on a line with a PicoVideo's ULAplus
+   palette in it (picovideo.h), GGGRRRBB, the 2068's own colours too. The 512-wide picture with a 64-pixel
    border left and right, 24 lines top and bottom; low-resolution modes
    are doubled across. Drawn as the beam passed, in 8-pixel chunks, as
    Fuse draws it: a change to the display files, the border or port FF's
    modes shows from where the beam was when it was made. */
 #define TS2068_SCREEN_WIDTH  640
 #define TS2068_SCREEN_HEIGHT 240
-void ts2068_render( uint8_t *pixels );
+void ts2068_render( uint8_t *pixels, uint8_t *rgb );
 
 /* One line of the same picture, 0-239, into TS2068_SCREEN_WIDTH bytes:
    so a display can take the picture a line at a time without holding
-   all 150K of it. */
-void ts2068_render_line( int line, uint8_t *row );
+   all 150K of it. 1 if the line is GGGRRRBB, 0 if colours 0-15; for
+   ts2068_render, the same for each line into rgb[ 240 ], unless NULL. */
+int ts2068_render_line( int line, uint8_t *row );
+
+/* A PicoVideo board (picovideo.h), fitted or not: its ULAplus palette,
+   registers and ports 20h, 21h, BF3Bh and FF3Bh. Not fitted at first;
+   fitting or removing it resets it, as the board's power would. */
+void ts2068_set_picovideo( int on );
+int ts2068_picovideo( void );
 
 /* Sound: Fuse's TS2068 sound, the ULA (port FE's MIC and EAR bits) and
    the AY, through Fuse's TV speaker model, in mono. Off until

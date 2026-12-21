@@ -35,6 +35,7 @@
 #include <string.h>
 
 #include "machine.h"
+#include "picovideo.h"
 #include "event.h"
 #include "sound/sound.h"
 #include "z80_core.h"
@@ -141,13 +142,17 @@ static int flash_frame_count, flash_reversed;
    picture, 40 across and 240 down, copied once the beam has passed it */
 #define BEAM_COLS   ( TS2068_SCREEN_WIDTH / 16 )
 #define BEAM_CHUNKS ( BEAM_COLS * TS2068_SCREEN_HEIGHT )
-#define CHUNK_HIRES 0x80        /* in paper */
+#define CHUNK_HIRES 0x01        /* data and data2 side by side */
+#define CHUNK_RGB   0x02        /* colours GGGRRRBB, not 0-15 (ULAplus) */
+#define CHUNK_SPLIT 0x04        /* data2 in ink2 and paper2 (mode 7) */
 
 typedef struct {
-  libspectrum_byte data, data2, ink, paper;
+  libspectrum_byte data, data2, ink, paper, ink2, paper2, flags, unused;
 } beam_chunk;
 
-static beam_chunk beam[ BEAM_CHUNKS ];
+/* 75K: allocated, so on the P4 it goes to PSRAM, not the scarce
+   internal RAM */
+static beam_chunk *beam;
 static int beam_done;           /* chunks copied this frame */
 
 static void beam_update( void );
@@ -377,6 +382,12 @@ port_read( libspectrum_word port )
   case 0x0e: case 0x0f:
     return tspico_access( port, 0, 0 );
 
+  case 0x3b: case 0x20: case 0x21:     /* a PicoVideo board, if fitted */
+    if( picovideo_in( port, &r, ram,
+                      (uint64_t)frame_count * TS2068_TSTATES_PER_FRAME + tstates ) )
+      return r;
+    return 0xff;
+
   default:
     return 0xff;
 
@@ -417,6 +428,11 @@ port_write( libspectrum_word port, libspectrum_byte b )
 
   case 0x0e: case 0x0f:
     tspico_access( port, 1, b );
+    break;
+
+  case 0x3b: case 0x20: case 0x21:     /* a PicoVideo board, if fitted */
+    beam_update();                      /* its palette and mode, from here on */
+    picovideo_out( port, b );
     break;
 
   }
@@ -610,6 +626,11 @@ ts2068_init( const ts2068_config_t *config )
       ( config->exrom_size != 0x2000 && config->exrom_size != 0x4000 ) )
     return -1;
 
+  if( !beam ) {
+    beam = calloc( BEAM_CHUNKS, sizeof( *beam ) );
+    if( !beam ) return -1;
+  }
+
   if( !core_ready ) {
     z80_init( NULL );
     frame_event = event_register( frame_event_fn, "End of frame" );
@@ -643,6 +664,7 @@ ts2068_reset( int hard_reset )
   if( hard_reset ) {
     memset( ram, 0, sizeof( ram ) );
     dck_load_ram();             /* Fuse's dck_reset reloads the file */
+    picovideo_reset();          /* the board sees only the power */
   }
 
   sound_ay_reset();             /* Fuse's machine_reset */
@@ -694,6 +716,22 @@ ts2068_poke( libspectrum_word address, libspectrum_byte value )
   libspectrum_byte *chunk = write_map[ address >> 13 ];
 
   if( chunk ) chunk[ address & 0x1fff ] = value;
+}
+
+void
+ts2068_set_picovideo( int on )
+{
+  on = !!on;
+  if( on == picovideo.on ) return;
+  beam_update();
+  picovideo.on = on;
+  picovideo_reset();
+}
+
+int
+ts2068_picovideo( void )
+{
+  return picovideo.on;
 }
 
 libspectrum_byte *
@@ -761,6 +799,80 @@ attr_start( int y )
   return 0x1800 + 32 * ( y / 8 );
 }
 
+/* An attribute's colours on a PicoVideo: from the ULAplus palette, as
+   GGGRRRBB, while it's on; otherwise the 2068's, with FLASH */
+static void
+pv_attr( int plus, libspectrum_byte attr, libspectrum_byte *ink,
+         libspectrum_byte *paper )
+{
+  if( plus ) picovideo_attr( attr, ink, paper );
+  else parse_attr( attr, ink, paper );
+}
+
+/* Copy chunks beam_done to end - 1, all on one line, with a PicoVideo
+   fitted: the picture as the board draws it (displayProc80.c's
+   makeScanLine). Its mode is port FF's, or register 41h's with the
+   palette on. Modes 0, 1, 2 and 6 are the SCLD's, but 64 columns' colours
+   have no BRIGHT and the border is port FE's in every mode. Mode 7 is 64
+   columns with each display file's attributes. Mode 4, and those not
+   drawn yet (3, quad colour; 5, 80 columns; 8 and up), show DF1 as mode
+   0. With the palette on: its colours, no FLASH, the border from table
+   0's paper. */
+static void
+beam_copy_pv( int end )
+{
+  const libspectrum_byte *screen = ram;
+  int line = beam_done / BEAM_COLS, col = beam_done % BEAM_COLS;
+  int y = line - BORDER_LINES;
+  int plus = picovideo.enable != 0;
+  int mode = picovideo_mode( scld_dec );
+  libspectrum_byte border, ink64, paper64;
+
+  border = plus ? picovideo.colors[ 8 | ( ula_last_byte & 0x07 ) ]
+                : ula_last_byte & 0x07;
+  pv_attr( plus, picovideo_64_attr( scld_dec ), &ink64, &paper64 );
+
+  for( ; beam_done < end; beam_done++, col++ ) {
+    beam_chunk *c = &beam[ beam_done ];
+    int x = col - BORDER_COLS, bmap, attr;
+
+    c->flags = plus ? CHUNK_RGB : 0;
+    if( y < 0 || y >= SCREEN_LINES || x < 0 || x >= 32 ) {
+      c->data = c->data2 = 0;
+      c->ink = c->paper = border;
+      continue;
+    }
+
+    bmap = line_start( y ) + x;
+    attr = attr_start( y ) + x;
+    switch( mode ) {
+    case 6: case 7:                     /* 64 columns, DF1 then DF2 */
+      c->data = screen[ bmap ];
+      c->data2 = screen[ bmap + ALTDFILE_OFFSET ];
+      c->flags |= CHUNK_HIRES;
+      if( mode == 6 ) {
+        c->ink = ink64;
+        c->paper = paper64;
+      } else {                          /* each with its own attribute */
+        pv_attr( plus, screen[ attr ], &c->ink, &c->paper );
+        pv_attr( plus, screen[ attr + ALTDFILE_OFFSET ], &c->ink2, &c->paper2 );
+        c->flags |= CHUNK_SPLIT;
+      }
+      continue;
+    case 1:                             /* DF2 */
+      bmap += ALTDFILE_OFFSET;
+      attr += ALTDFILE_OFFSET;
+      break;
+    case 2:                             /* hi-colour */
+      attr = bmap + ALTDFILE_OFFSET;
+      break;
+    }
+    c->data = screen[ bmap ];
+    c->data2 = 0;
+    pv_attr( plus, screen[ attr ], &c->ink, &c->paper );
+  }
+}
+
 /* Copy chunks beam_done to end - 1, all on one line */
 static void
 beam_copy_line( int end )
@@ -771,6 +883,11 @@ beam_copy_line( int end )
   int hires = !!( scld_dec & SCLD_HIRES );
   int alt = scld_dec & SCLD_ALTDFILE ? ALTDFILE_OFFSET : 0;
   libspectrum_byte border, ink = 0, paper = 0;
+
+  if( picovideo.on ) {
+    beam_copy_pv( end );
+    return;
+  }
 
   if( hires ) {
     parse_attr( hires_attr(), &ink, &paper );
@@ -783,6 +900,7 @@ beam_copy_line( int end )
     beam_chunk *c = &beam[ beam_done ];
     int x = col - BORDER_COLS, offset;
 
+    c->flags = 0;
     if( y < 0 || y >= SCREEN_LINES || x < 0 || x >= 32 ) {
       c->data = c->data2 = 0;
       c->ink = c->paper = border;
@@ -800,7 +918,8 @@ beam_copy_line( int end )
       }
       c->data2 = screen[ offset ];
       c->ink = ink;
-      c->paper = paper | CHUNK_HIRES;
+      c->paper = paper;
+      c->flags = CHUNK_HIRES;
     } else {
       libspectrum_byte attr;
 
@@ -838,34 +957,50 @@ beam_update( void )
   }
 }
 
-void
+int
 ts2068_render_line( int line, libspectrum_byte *row )
 {
-  int col, i;
+  const beam_chunk *c = &beam[ line * BEAM_COLS ];
+  int col, i, rgb = 0;
 
-  for( col = 0; col < BEAM_COLS; col++, row += 16 ) {
-    const beam_chunk *c = &beam[ line * BEAM_COLS + col ];
-    libspectrum_byte ink = c->ink, paper = c->paper & 0x0f;
+  for( col = 0; col < BEAM_COLS; col++ )
+    rgb |= c[ col ].flags & CHUNK_RGB;
 
-    if( c->paper & CHUNK_HIRES ) {
+  for( col = 0; col < BEAM_COLS; col++, c++, row += 16 ) {
+    libspectrum_byte ink = c->ink, paper = c->paper, ink2, paper2;
+
+    if( rgb && !( c->flags & CHUNK_RGB ) ) {
+      ink = picovideo_rgb332[ ink ];
+      paper = picovideo_rgb332[ paper ];
+    }
+    if( c->flags & CHUNK_SPLIT ) {
+      ink2 = c->ink2; paper2 = c->paper2;
+    } else {
+      ink2 = ink; paper2 = paper;
+    }
+
+    if( c->flags & CHUNK_HIRES ) {
       for( i = 0; i < 8; i++ ) {
         row[ i ] = c->data & ( 0x80 >> i ) ? ink : paper;
-        row[ 8 + i ] = c->data2 & ( 0x80 >> i ) ? ink : paper;
+        row[ 8 + i ] = c->data2 & ( 0x80 >> i ) ? ink2 : paper2;
       }
     } else {
       for( i = 0; i < 8; i++ )
         row[ 2 * i ] = row[ 2 * i + 1 ] = c->data & ( 0x80 >> i ) ? ink : paper;
     }
   }
+  return rgb ? 1 : 0;
 }
 
 void
-ts2068_render( libspectrum_byte *pixels )
+ts2068_render( libspectrum_byte *pixels, libspectrum_byte *rgb )
 {
-  int line;
+  int line, r;
 
-  for( line = 0; line < TS2068_SCREEN_HEIGHT; line++ )
-    ts2068_render_line( line, pixels + line * TS2068_SCREEN_WIDTH );
+  for( line = 0; line < TS2068_SCREEN_HEIGHT; line++ ) {
+    r = ts2068_render_line( line, pixels + line * TS2068_SCREEN_WIDTH );
+    if( rgb ) rgb[ line ] = r;
+  }
 }
 
 /* ---- state ------------------------------------------------------------- */

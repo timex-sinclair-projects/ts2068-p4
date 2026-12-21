@@ -90,6 +90,7 @@ static struct {
 static uint8_t font[96 * 8];             // the ROM's, for screen_text()
 static uint8_t injected[8] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
 static bool machine_ready;              // run() has initialised the machine
+static bool picovideo_wanted;           // picovideo(): from the next run()
 
 // A snapshot asked for while the machine runs: the run task takes it
 // between frames, then clears op
@@ -371,6 +372,7 @@ static mp_obj_t run(size_t n_args, const mp_obj_t *args) {
     if (ts2068_init(&cfg)) {
         mp_raise_ValueError(MP_ERROR_TEXT("EXROM: not 8K or 16K"));
     }
+    ts2068_set_picovideo(picovideo_wanted);
     machine_ready = true;
     memcpy(font, (const uint8_t *)home.buf + ROM_FONT, sizeof(font));
     p4_keyboard_init((const uint8_t *)home.buf + ROM_FONT);
@@ -422,6 +424,18 @@ static mp_obj_t dock(mp_obj_t data) {
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(dock_obj, dock);
+
+// A PicoVideo board (machine/picovideo.h): picovideo(on) fits it or not
+// from the next run(), the board's power with the machine's; picovideo()
+// says whether it's fitted now.
+static mp_obj_t picovideo(size_t n_args, const mp_obj_t *args) {
+    if (n_args) {
+        picovideo_wanted = mp_obj_is_true(args[0]);
+        return mp_const_none;
+    }
+    return mp_obj_new_bool(machine_ready && ts2068_picovideo());
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(picovideo_obj, 0, 1, picovideo);
 
 static mp_obj_t volume(mp_obj_t percent) {
     p4_audio_volume(mp_obj_get_int(percent));
@@ -717,6 +731,7 @@ static const mp_rom_map_elem_t ts2068_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR_run), MP_ROM_PTR(&run_obj) },
     { MP_ROM_QSTR(MP_QSTR_run_status), MP_ROM_PTR(&run_status_obj) },
     { MP_ROM_QSTR(MP_QSTR_volume), MP_ROM_PTR(&volume_obj) },
+    { MP_ROM_QSTR(MP_QSTR_picovideo), MP_ROM_PTR(&picovideo_obj) },
     { MP_ROM_QSTR(MP_QSTR_dock), MP_ROM_PTR(&dock_obj) },
     { MP_ROM_QSTR(MP_QSTR_snapshot), MP_ROM_PTR(&snapshot_obj) },
     { MP_ROM_QSTR(MP_QSTR_load_snapshot), MP_ROM_PTR(&load_snapshot_obj) },

@@ -1,0 +1,145 @@
+; The PicoVideo board's ULAplus palette and mode 7, for the host test
+; (tools/host/check_picovideo.py, run_ts2068 --picovideo --call 8000h).
+; Two programs from one source:
+;   picovideo-plus.bin   the palette on, mode 0. Four bands of six rows,
+;                        attribute tables 0-3 (bits 6-7), each cell ink 1,
+;                        paper 2: left half of each band ink, right half
+;                        paper. Border 5. Palette: table t's ink 1 is
+;                        PLUS_INK + t, its paper 2 is PLUS_PAPER + t, table
+;                        0's paper 5 (the border) BORDER_COLOR. Reads back
+;                        register 7Fh to 9000h, entry 1 to 9001h, port 21h
+;                        (after OUT 21h,5Ah) to 9002h.
+;   picovideo-mode7.bin  the palette off, OUT 255,7: DF1 all ink, attribute
+;                        ink 2 (red); DF2 all paper, attribute paper 4
+;                        (green). With the board: red and green columns;
+;                        without, the SCLD's own 7.
+; Both then stop with interrupts off, so the ROM leaves the screen alone.
+
+        DEVICE NOSLOT64K
+
+ULAREG  equ 0BF3Bh
+ULADAT  equ 0FF3Bh
+PLUS_INK    equ 0E0h            ; green, then E1h, E2h, E3h
+PLUS_PAPER  equ 1Ch             ; red, then 1Dh-1Fh
+BORDER_COLOR equ 03h            ; blue
+
+        MACRO REG r, v
+        ld bc,ULAREG
+        ld a,r
+        out (c),a
+        ld b,high ULADAT
+        ld a,v
+        out (c),a
+        ENDM
+
+; ---- the palette
+        ORG 8000h
+plus:   di
+        ld hl,4000h             ; bitmap: each line 16 bytes ink, 16 paper
+        ld c,192
+.line:  ld b,16
+.ink:   ld (hl),0FFh
+        inc hl
+        djnz .ink
+        ld b,16
+.paper: ld (hl),0
+        inc hl
+        djnz .paper
+        dec c
+        jr nz,.line
+        ld hl,5800h             ; four bands of 6 rows, tables 0-3
+        ld e,0
+.band:  ld a,e
+        rrca
+        rrca
+        or 2 << 3 | 1           ; paper 2, ink 1
+        ld b,6 * 32 / 2
+.attr:  ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        djnz .attr
+        inc e
+        ld a,e
+        cp 4
+        jr nz,.band
+
+        ld e,0                  ; table t's ink 1 and paper 2
+.pal:   ld a,e
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld d,a                  ; 16 t
+        inc a
+        ld bc,ULAREG
+        out (c),a
+        ld b,high ULADAT
+        ld a,PLUS_INK
+        add a,e
+        out (c),a
+        ld a,d
+        add a,8 + 2
+        ld b,high ULAREG
+        out (c),a
+        ld b,high ULADAT
+        ld a,PLUS_PAPER
+        add a,e
+        out (c),a
+        inc e
+        ld a,e
+        cp 4
+        jr nz,.pal
+        REG 8 + 5, BORDER_COLOR
+        REG 40h, 1              ; the palette on
+        ld a,5
+        out (0FEh),a
+
+        ld bc,ULAREG            ; read back
+        ld a,7Fh
+        out (c),a
+        ld b,high ULADAT
+        in a,(c)
+        ld (9000h),a
+        ld b,high ULAREG
+        ld a,1
+        out (c),a
+        ld b,high ULADAT
+        in a,(c)
+        ld (9001h),a
+        ld a,5Ah
+        out (21h),a
+        in a,(21h)
+        ld (9002h),a
+.stop:  jr .stop
+
+        SAVEBIN "picovideo-plus.bin", plus, $ - plus
+
+; ---- mode 7
+        ORG 8000h
+mode7:  di
+        ld hl,4000h             ; DF1: ink
+        ld de,4001h
+        ld bc,6144
+        ld (hl),0FFh
+        ldir
+        ld hl,5800h             ; ink 2, paper 0
+        ld de,5801h
+        ld bc,767
+        ld (hl),02h
+        ldir
+        ld hl,6000h             ; DF2: paper
+        ld de,6001h
+        ld bc,6144
+        ld (hl),0
+        ldir
+        ld hl,7800h             ; ink 0, paper 4
+        ld de,7801h
+        ld bc,767
+        ld (hl),4 << 3
+        ldir
+        ld a,7
+        out (0FFh),a
+.stop:  jr .stop
+
+        SAVEBIN "picovideo-mode7.bin", mode7, $ - mode7

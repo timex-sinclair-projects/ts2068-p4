@@ -9,6 +9,8 @@
 #                                   # fuse-tspico (needs ~/esp/ref/prefix)
 #   make -C test/machine q10probe   # the SCLD contention probe's counts here
 #                                   # (PLAN.md Q10); q10probe.tap for a TS2068
+#   make -C test/machine picovideo  # the PicoVideo board's ULAplus palette
+#                                   # and mode 7 (machine/picovideo.h)
 # compare needs ~/esp/ref/fuse-tspico (docs/NOTES.md) and sjasmplus.
 ROOT := ../..
 CFLAGS ?= -O2 -Wall
@@ -17,7 +19,7 @@ include $(ROOT)/z80/core.mk
 CPPFLAGS := $(CORE_CPPFLAGS) -I$(ROOT)/machine
 SOUND := $(addprefix $(ROOT)/machine/sound/,sound.c ay_engine.c blipbuffer.c tv_filter.c ula_filter.c)
 SRC := run_ts2068.c basic_loop.c $(ROOT)/machine/ts2068.c $(ROOT)/machine/event.c \
-       $(ROOT)/machine/szx.c $(SOUND)
+       $(ROOT)/machine/szx.c $(ROOT)/machine/picovideo.c $(SOUND)
 LIBS := -lm -lz
 
 run_ts2068$(SUFFIX): $(SRC) $(CORE_DEPS) $(wildcard $(ROOT)/machine/*.h $(ROOT)/machine/sound/*.h basic_loop.h)
@@ -48,6 +50,13 @@ $(TIMING)/q10probe.tap: $(TIMING)/q10loader.bas $(TIMING)/q10probe-code.tap
 q10probe: run_ts2068 $(TIMING)/q10probe.bin $(TIMING)/q10probe.tap
 	python3 $(ROOT)/tools/host/q10probe.py
 
+# The PicoVideo board's test programs
+$(TIMING)/picovideo-plus.bin $(TIMING)/picovideo-mode7.bin: $(TIMING)/picovideo.asm
+	cd $(TIMING) && sjasmplus --nologo picovideo.asm
+
+picovideo: run_ts2068 $(TIMING)/picovideo-plus.bin
+	python3 $(ROOT)/tools/host/check_picovideo.py
+
 # The P4's sound arithmetic (machine/sound/sound_real.h)
 run_ts2068-float$(SUFFIX): $(SRC) $(CORE_DEPS) $(wildcard $(ROOT)/machine/*.h $(ROOT)/machine/sound/*.h basic_loop.h)
 	$(CC) $(CPPFLAGS) -DSOUND_REAL=float $(CFLAGS) -o $@ $(SRC) $(CORE_SRC) $(LIBS)
@@ -72,4 +81,4 @@ compare: run_ts2068$(SUFFIX) timing-rom beam-rom
 clean:
 	rm -rf run_ts2068 run_ts2068-jls run_ts2068-float szx_resave jls-*.o out
 
-.PHONY: compare timing-rom beam-rom sound szx clean
+.PHONY: compare timing-rom beam-rom sound szx picovideo clean

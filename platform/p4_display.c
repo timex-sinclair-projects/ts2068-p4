@@ -99,6 +99,7 @@ static volatile int flipped;            /* scanned from the next refresh */
 static volatile int scanning;           /* being scanned now */
 static volatile uint32_t refreshes;
 static uint32_t fb_lines[ NUM_FBS ][ SHOW_LINES ];  /* hash of each line held */
+static uint16_t rgb332[ 256 ];        /* GGGRRRBB lines' colours */
 static uint16_t palette3[ 256 ][ 3 ];   /* two hi-res pixels a and b, index
                                            ( b << 4 ) | a, as three: a, the
                                            two blended, b. Low-res: a = b */
@@ -290,6 +291,11 @@ p4_display_init( void )
        draws every line */
     memset( fb_lines[i], 0, sizeof( fb_lines[i] ) );
   }
+  /* GGGRRRBB as a PicoVideo's resistors make it: each level evenly from
+     0 to full */
+  for( int i = 0; i < 256; i++ )
+    rgb332[i] = RGB565( ( ( i >> 2 ) & 7 ) * 255 / 7, ( i >> 5 ) * 255 / 7,
+                        ( i & 3 ) * 255 / 3 );
   for( int i = 0; i < 256; i++ ) {
     uint16_t a = palette[ i & 0x0f ], b = palette[ i >> 4 ];
     palette3[i][0] = a;
@@ -302,12 +308,13 @@ p4_display_init( void )
   return ESP_OK;
 }
 
-/* A line's hash: never 0, so a cleared fb_lines entry never matches */
+/* A line's hash: never 0, so a cleared fb_lines entry never matches.
+   Colours 0-15 and GGGRRRBB hash apart. */
 static uint32_t
-line_hash( const uint8_t *s )
+line_hash( const uint8_t *s, int rgb )
 {
   const uint32_t *w = (const uint32_t *)( s + SHOW_X );
-  uint32_t h = 0x811c9dc5;
+  uint32_t h = rgb ? 0x2545f491 : 0x811c9dc5;
   for( int i = 0; i < 2 * SHOW_COLS / 4; i++ ) h = ( h ^ w[i] ) * 0x9e3779b1;
   return h | 1;
 }
@@ -350,8 +357,15 @@ copy_strip( int k, int n, int y0, int t )
    low-res pixel, as three. Two low-res pixels at a time, six panel
    pixels, written as three words. */
 static void
-convert( uint16_t *d16 )
+convert_rgb( uint16_t *d );
+
+static void
+convert( uint16_t *d16, int rgb )
 {
+  if( rgb ) {
+    convert_rgb( d16 );
+    return;
+  }
   const uint32_t *src = (const uint32_t *)( line_buf + SHOW_X );
   uint32_t *d = (uint32_t *)d16;
   for( int x = 0; x < SHOW_COLS / 2; x++, d += 3 ) {
@@ -361,6 +375,19 @@ convert( uint16_t *d16 )
     d[0] = p[0] | ( (uint32_t)p[1] << 16 );
     d[1] = p[2] | ( (uint32_t)q[0] << 16 );
     d[2] = q[1] | ( (uint32_t)q[2] << 16 );
+  }
+}
+
+/* The same for a GGGRRRBB line: each pair, left, their blend, right */
+static void
+convert_rgb( uint16_t *d )
+{
+  const uint8_t *src = line_buf + SHOW_X;
+  for( int x = 0; x < SHOW_COLS; x++, src += 2, d += 3 ) {
+    uint16_t a = rgb332[ src[0] ], b = rgb332[ src[1] ];
+    d[0] = a;
+    d[1] = a == b ? a : ( ( a & 0xf7de ) >> 1 ) + ( ( b & 0xf7de ) >> 1 );
+    d[2] = b;
   }
 }
 
@@ -386,8 +413,8 @@ p4_display_ts2068( p4_display_line_fn render_line )
   int first = SHOW_LINES, last = -1, converted = 0;
   int k = 0, n = 0, y0 = 0;             /* the strip being filled */
   for( int y = 0; y < SHOW_LINES; y++ ) {
-    render_line( SHOW_Y + y, line_buf );
-    uint32_t h = line_hash( line_buf );
+    int rgb = render_line( SHOW_Y + y, line_buf );
+    uint32_t h = line_hash( line_buf, rgb );
     if( h != fb_lines[f][y] ) changed = true;
     if( h == fb_lines[t][y] ) {
       if( n ) { copy_strip( k, n, y0, t ); k ^= 1; n = 0; }
@@ -398,7 +425,7 @@ p4_display_ts2068( p4_display_line_fn render_line )
       xSemaphoreTake( strip_free[k], portMAX_DELAY );
       y0 = y;
     }
-    convert( strip[k] + n * PIC_W );
+    convert( strip[k] + n * PIC_W, rgb );
     n++;
     fb_lines[t][y] = h;
     converted++;
@@ -469,8 +496,7 @@ p4_display_check( p4_display_line_fn render_line )
   static uint16_t want[ PIC_W ];
   for( int y = 0; y < 3 * SHOW_LINES; y++ ) {
     if( y % 3 == 0 ) {
-      render_line( SHOW_Y + y / 3, line_buf );
-      convert( want );
+      convert( want, render_line( SHOW_Y + y / 3, line_buf ) );
     }
     const uint16_t *row = f + ( P4_DISPLAY_TV_Y + y ) * P4_DISPLAY_WIDTH
                           + P4_DISPLAY_TV_X;

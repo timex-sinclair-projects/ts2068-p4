@@ -35,8 +35,9 @@ esp_err_t p4_display_init( void );
 void p4_display_backlight( int percent );
 
 /* Draws one line, 0-239, of the TS2068's 640x240 picture as colour
-   indices 0-15: ts2068_render_line() */
-typedef void (*p4_display_line_fn)( int line, uint8_t *pixels );
+   indices 0-15, returning 0, or as GGGRRRBB (a PicoVideo's ULAplus
+   palette), returning 1: ts2068_render_line() */
+typedef int (*p4_display_line_fn)( int line, uint8_t *pixels );
 
 /* Show a TS2068 frame, taken from render_line a line at a time. Drawn
    into a frame buffer that's neither on screen nor waiting for the next

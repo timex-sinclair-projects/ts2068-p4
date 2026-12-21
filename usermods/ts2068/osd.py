@@ -15,7 +15,10 @@
 #                     restarts with it, and it's kept as the setting
 #   Load snapshot     from /TS2068/SNAPS
 #   Save snapshot     to SNAPS, as SNAPnnn.szx, the next number free
-#   Reset             the machine started again from the settings
+#   Machine           Reset: the machine started again from the
+#                     settings; fit or remove a PicoVideo board
+#                     (machine/picovideo.h), kept as the setting, which
+#                     restarts it
 #   Keyboard          pair a Bluetooth keyboard, or forget it (btkbd.py);
 #                     show or hide the on-screen keys
 #   Vol  ----o----    a slider: tap it or drag along it
@@ -76,7 +79,7 @@ def _main():
     _row(3, "Cartridge", BUTTON)
     _row(4, "Load snapshot", BUTTON)
     _row(5, "Save snapshot", BUTTON)
-    _row(6, "Reset", BUTTON)
+    _row(6, "Machine", BUTTON)
     _row(7, "Keyboard", BUTTON)
     _row(8, _VOLUME % _volume, SLIDER)
     _say(_status)
@@ -141,10 +144,8 @@ def _tap_main(row, x):
         emu.save_snapshot(name)
         _say("Saved " + name)
     elif row == 6:
-        _say("Resetting...")
-        emu.start()
-        _main()
-        _say("Reset")
+        _list("machine", "Machine", ["Reset",
+              "Remove PicoVideo" if emu.settings()["picovideo"] else "Fit PicoVideo"])
     elif row == 7:
         name = btkbd.saved()
         _list("kbd", "Keyboard", ["Pair a keyboard"] + (["Forget " + name] if name else []) +
@@ -197,6 +198,21 @@ def _tap_list(row, x):
         return
     n = _top + row - 1
     if not 1 <= row <= LIST_ROWS or n >= len(_items):
+        return
+    if _page == "machine":
+        item = _items[n]
+        if item == "Reset":
+            _say("Resetting...")
+            emu.start()
+            _main()
+            _say("Reset")
+            return
+        on = item.startswith("Fit")
+        _say("Restarting...")
+        emu.save(picovideo=on)
+        emu.start()
+        _main()
+        _say("PicoVideo " + ("fitted" if on else "removed"))
         return
     if _page == "kbd":
         item = _items[n]

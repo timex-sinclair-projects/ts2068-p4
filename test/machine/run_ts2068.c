@@ -7,7 +7,7 @@
                 [--audio audio.raw [--rate 44100]]
                 [--load-szx in.szx] [--save-szx out.szx]
                 [--call ADDR code.bin] [--dock cart.dck]
-                [--video video.raw|-] [--watch ADDR]
+                [--video video.raw|-] [--watch ADDR] [--picovideo]
 
    --rom1 may be 8K or 16K. A 32K TS-Pico ROM can be given as --rom alone:
    its first half is HOME, its second the EXROM. No TS-Pico is attached,
@@ -24,7 +24,10 @@
    every frame's picture as raw RGB24, 640 x 240 (a standard screen's
    pixels doubled across), to a file or, as -, to stdout, for ffmpeg at
    60.1145 frames a second. --watch prints "frame value" to stderr each
-   time the byte at ADDR changes, after the frame it changed in. */
+   time the byte at ADDR changes, after the frame it changed in.
+   --picovideo fits a PicoVideo board (machine/picovideo.h); lines with
+   its ULAplus palette in them come out in its colours, each level of
+   GGGRRRBB spread evenly. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,15 +63,28 @@ static const unsigned char palette[ 16 ][ 3 ] = {
   { 0x00, 0xff, 0x00 }, { 0x00, 0xff, 0xff }, { 0xff, 0xff, 0x00 }, { 0xff, 0xff, 0xff },
 };
 
+/* GGGRRRBB, a PicoVideo's colour, as 8 bits a channel: each level
+   spread evenly from 0 to 255 */
+static void
+rgb332( unsigned char c, unsigned char *out )
+{
+  out[ 0 ] = ( ( c >> 2 ) & 7 ) * 255 / 7;
+  out[ 1 ] = ( c >> 5 ) * 255 / 7;
+  out[ 2 ] = ( c & 3 ) * 255 / 3;
+}
+
 static void
 write_rgb( FILE *f )
 {
   static unsigned char pixels[ TS2068_SCREEN_WIDTH * TS2068_SCREEN_HEIGHT ];
   static unsigned char rgb[ sizeof( pixels ) * 3 ];
+  unsigned char line_rgb[ TS2068_SCREEN_HEIGHT ];
   size_t i;
 
-  ts2068_render( pixels );
-  for( i = 0; i < sizeof( pixels ); i++ ) memcpy( rgb + 3 * i, palette[ pixels[ i ] ], 3 );
+  ts2068_render( pixels, line_rgb );
+  for( i = 0; i < sizeof( pixels ); i++ )
+    if( line_rgb[ i / TS2068_SCREEN_WIDTH ] ) rgb332( pixels[ i ], rgb + 3 * i );
+    else memcpy( rgb + 3 * i, palette[ pixels[ i ] ], 3 );
   fwrite( rgb, 1, sizeof( rgb ), f );
 }
 
@@ -141,7 +157,7 @@ main( int argc, char **argv )
   FILE *audio_f = NULL, *video_f = NULL;
   unsigned frames = 100, i;
   int rate = 44100;
-  int timed = 0, bench = 0;
+  int timed = 0, bench = 0, picovideo = 0;
   ts2068_config_t cfg = { 0 };
   size_t n0, n1;
   unsigned char *b0, *b1;
@@ -168,6 +184,7 @@ main( int argc, char **argv )
     }
     else if( !strcmp( a, "--fuse-contention" ) ) cfg.fuse_dock_contention = 1;
     else if( !strcmp( a, "--time" ) ) timed = 1;
+    else if( !strcmp( a, "--picovideo" ) ) picovideo = 1;
     else if( !strcmp( a, "--bench" ) ) bench = 1;
     else { fprintf( stderr, "run_ts2068: bad argument %s\n", a ); return 2; }
   }
@@ -189,6 +206,7 @@ main( int argc, char **argv )
   cfg.exrom = b1;
   cfg.exrom_size = n1;
   if( ts2068_init( &cfg ) ) { fprintf( stderr, "EXROM: not 8K or 16K\n" ); return 1; }
+  ts2068_set_picovideo( picovideo );
   if( audio ) {
     if( ts2068_sound_init( rate ) ) { fprintf( stderr, "sound: bad rate\n" ); return 1; }
     audio_f = fopen( audio, "wb" );

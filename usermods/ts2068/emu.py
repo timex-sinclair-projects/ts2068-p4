@@ -49,7 +49,7 @@ DIR = SD + "/TS2068"
 SNAPS = DIR + "/SNAPS"
 DOCK = DIR + "/DOCK"
 DEFAULTS = {"rom": "tc2068-0.rom", "exrom": "tc2068-1.rom", "volume": 10, "sound": True,
-            "tspico": True, "dock": "", "keyboard": False}
+            "tspico": True, "dock": "", "keyboard": False, "picovideo": False}
 READY_MS = 15000                        # the firmware's boot, to READY
 
 
@@ -212,6 +212,7 @@ def start(**overrides):
     ts2068.stop()
     ts2068.dock(cart)
     ts2068.volume(s["volume"])
+    ts2068.picovideo(s["picovideo"])
     ts2068.run(home, ex, False, False, s["sound"], pico)
     return s
 
