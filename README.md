@@ -41,7 +41,7 @@ The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on 
 ### The panel
 
 - **A menu** beside the picture: Load ROM, Cartridge, Load snapshot, Save snapshot, Machine (Reset, and fitting a PicoVideo board), Keyboard, and a volume slider. Your choices are kept on the card.
-- **A PicoVideo board, if you want one** (off by default): its ULAplus palette of 64 colors from 256, its quad-color mode (mode 3), its 80-column text mode with its loadable font (mode 5, shown across the whole picture), its 64-column mode with attributes (mode 7), and writing the second screen through the first's addresses (register 43h).
+- **A PicoVideo board, if you want one** (off by default): its ULAplus palette of 64 colors from 256, its quad-color mode (mode 3), its 80-column text mode with its loadable font (mode 5, shown across the whole picture), its 64-column mode with attributes (mode 7), writing the second screen through the first's addresses (register 43h), and PicoVideoHDMI's mode 9, 512×192 in 256 colors with two pages.
 - **A Bluetooth keyboard** (BLE only). The keys type what they say; Ctrl or Alt is SYMBOL SHIFT, Esc is BREAK, Tab is extended mode, and the arrows, Backspace, Caps Lock, F1 to F4 (EDIT, GRAPHICS, TRUE VIDEO, INV. VIDEO), the keypad and the volume keys all work. It's remembered across firmware updates, and pairs again by itself if it forgets the panel.
 - **An on-screen keyboard**, all 40 keys, multitouch so the shifts work; off unless you turn it on from the Keyboard page.
 - **Smooth**: the emulator takes about 5 ms of each 16.6 ms frame, and the panel runs at 60.10 Hz, triple-buffered, with no tearing and no late frames in testing.

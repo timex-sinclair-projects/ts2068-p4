@@ -26,12 +26,16 @@ void
 picovideo_reset( void )
 {
   int on = picovideo.on;
-  uint8_t *screen = picovideo.screen;
+  uint8_t *screen = picovideo.screen, *hi8 = picovideo.hi8;
 
   memset( &picovideo, 0, sizeof( picovideo ) );
   picovideo.on = on;
   picovideo.screen = screen;
+  picovideo.hi8 = hi8;
   if( screen ) memset( screen, 0, SCREEN_SIZE );
+  if( hi8 ) memset( hi8, 0, 2 * PICOVIDEO_HI8_PAGE );
+  picovideo.gamma = 13;                 /* PicoVideoHDMI's starting values */
+  picovideo.normal = 182;
   memcpy( picovideo.font, picovideo_font_default, sizeof( picovideo.font ) );
   memcpy( picovideo.quad, quad_default, sizeof( quad_default ) );
 }
@@ -47,6 +51,12 @@ data_answer( const uint8_t *screen )
   case 0x40: return picovideo.enable;
   case 0x41: return picovideo.vmode;
   case 0x43: return picovideo.mirror;
+  case 0x50: return picovideo.hi_show;
+  case 0x51: return picovideo.hi_write;
+  case 0x52: return picovideo.hi_win;
+  case 0x53: return picovideo.hi_win_base;
+  case 0x54: return picovideo.gamma;
+  case 0x55: return picovideo.normal;
   case 0x46: return picovideo.font[ picovideo.index & 2047 ];
   case 0x47: return picovideo.quad[ picovideo.index & 3 ];
   case 0x48: {
@@ -103,6 +113,19 @@ picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
   return 1;
 }
 
+/* busSnoop.c's hiWinUpdate: the window's 16K, if 52h and 53h make one */
+static void
+window_update( void )
+{
+  int ok = picovideo.hi_win >= 1 && picovideo.hi_win <= PICOVIDEO_HI8_PAGE / 16384 &&
+           ( picovideo.hi_win_base == 0x00 || picovideo.hi_win_base == 0x80 ||
+             picovideo.hi_win_base == 0xc0 );
+
+  picovideo.hi_window = ok && picovideo.hi8 ?
+    picovideo.hi8 + ( picovideo.hi_write & 1 ) * PICOVIDEO_HI8_PAGE +
+    ( picovideo.hi_win - 1 ) * 16384 : NULL;
+}
+
 int
 picovideo_out( uint16_t port, uint8_t b )
 {
@@ -118,6 +141,12 @@ picovideo_out( uint16_t port, uint8_t b )
     case 0x41: picovideo.vmode = b; break;
     case 0x42: picovideo.speccy_black = b; break;
     case 0x43: picovideo.mirror = b; break;
+    case 0x50: picovideo.hi_show = b; break;
+    case 0x51: picovideo.hi_write = b; window_update(); break;
+    case 0x52: picovideo.hi_win = b; window_update(); break;
+    case 0x53: picovideo.hi_win_base = b; window_update(); break;
+    case 0x54: picovideo.gamma = b; break;
+    case 0x55: picovideo.normal = b; break;
     case 0x44: picovideo.index = ( picovideo.index & 0xff00 ) | b; break;
     case 0x45: picovideo.index = ( picovideo.index & 0x00ff ) | ( b << 8 ); break;
     case 0x46:
@@ -131,6 +160,17 @@ picovideo_out( uint16_t port, uint8_t b )
       picovideo.index &= 3;
       break;
     }
+  } else if( ( port & 0xff ) == 0xe0 ) {        /* mode 9's data */
+    if( picovideo.hi8 )
+      picovideo.hi8[ ( picovideo.hi_write & 1 ) * PICOVIDEO_HI8_PAGE + picovideo.hi_adr ] = b;
+    if( ++picovideo.hi_adr >= PICOVIDEO_HI8_PAGE ) picovideo.hi_adr = 0;
+  } else if( ( port & 0xff ) == 0xe1 ) {
+    picovideo.hi_adr = ( picovideo.hi_adr & 0x3ff00 ) | b;
+  } else if( ( port & 0xff ) == 0xe2 ) {
+    picovideo.hi_adr = ( picovideo.hi_adr & 0x300ff ) | (uint32_t)b << 8;
+  } else if( ( port & 0xff ) == 0xe3 ) {
+    picovideo.hi_adr = ( picovideo.hi_adr & 0x0ffff ) | (uint32_t)( b & 3 ) << 16;
+    if( picovideo.hi_adr >= PICOVIDEO_HI8_PAGE ) picovideo.hi_adr = 0;
   } else if( ( port & 0xff ) == TEXT_PORT ) {
     picovideo.text_port = b;
     picovideo.text_status = 1;

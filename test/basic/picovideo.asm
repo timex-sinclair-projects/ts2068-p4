@@ -23,6 +23,13 @@
 ;                        every character A, black on white (38h); B, at
 ;                        row 0 column 1 and row 23 column 79, red ink on
 ;                        white (3Ah), and given a box through 44h-46h.
+;   picovideo-hi8-0.bin, picovideo-hi8-1.bin  PicoVideoHDMI's mode 9, as
+;                        its hi8test.asm steps 1-2: page 0 through the
+;                        window at 0000h (the ROM's addresses), colour
+;                        (y / 12) * 16 + x / 32; page 1 through port E0h,
+;                        colour x + 2y, FFh on the edges. Border 1. The
+;                        first shows page 0, the second page 1 (50h);
+;                        50h and 53h read back to 9000h, 9001h.
 ;   picovideo-mode7.bin  the palette off, OUT 255,7: DF1 all ink, attribute
 ;                        ink 2 (red); DF2 all paper, attribute paper 4
 ;                        (green). With the board: red and green columns;
@@ -278,3 +285,117 @@ text80: di
 box:    db 0FFh, 81h, 81h, 81h, 81h, 81h, 81h, 0FFh
 
         SAVEBIN "picovideo-text80.bin", text80, $ - text80
+
+; ---- PicoVideoHDMI's mode 9
+        MACRO HI8 show
+        di
+        REG 51h, 0              ; page 0, through the window at 0000h
+        REG 53h, 0
+        ld c,0                  ; y
+        ld d,0                  ; y / 12 * 16
+        ld e,12                 ; lines left in the block row
+        ld hl,0
+.y0:    ld a,c
+        and 31
+        jr nz,.same
+        push bc                 ; a new 16K part: 52h = y / 32 + 1
+        ld a,c
+        rlca
+        rlca
+        rlca
+        and 7
+        inc a
+        ld bc,ULAREG
+        push af
+        ld a,52h
+        out (c),a
+        pop af
+        ld b,high ULADAT
+        out (c),a
+        pop bc
+        ld hl,0
+.same:  ld b,16                 ; 16 blocks of 32
+        ld a,d
+.blk:   push bc
+        ld b,32
+.px:    ld (hl),a
+        inc hl
+        djnz .px
+        pop bc
+        inc a
+        djnz .blk
+        dec e
+        jr nz,.next0
+        ld e,12
+        ld a,d
+        add a,16
+        ld d,a
+.next0: inc c
+        ld a,c
+        cp 192
+        jr nz,.y0
+        REG 52h, 0
+
+        REG 51h, 1              ; page 1, through port E0h
+        xor a
+        out (0E1h),a
+        out (0E2h),a
+        out (0E3h),a
+        ld c,0                  ; y
+.y1:    ld hl,0                 ; x
+.x1:    ld a,c
+        or a
+        jr z,.edge
+        cp 191
+        jr z,.edge
+        ld a,h
+        or l
+        jr z,.edge
+        ld a,h
+        dec a
+        jr nz,.inner
+        ld a,l
+        inc a
+        jr z,.edge              ; x = 511
+.inner: ld a,c
+        add a,a
+        add a,l
+        jr .put
+.edge:  ld a,0FFh
+.put:   out (0E0h),a
+        inc hl
+        ld a,h
+        cp 2
+        jr nz,.x1
+        inc c
+        ld a,c
+        cp 192
+        jr nz,.y1
+
+        REG 50h, show
+        REG 41h, 9
+        REG 40h, 1
+        ld a,1
+        out (0FEh),a
+        ld bc,ULAREG
+        ld a,50h
+        out (c),a
+        ld b,high ULADAT
+        in a,(c)
+        ld (9000h),a
+        ld b,high ULAREG
+        ld a,53h
+        out (c),a
+        ld b,high ULADAT
+        in a,(c)
+        ld (9001h),a
+.stop:  jr .stop
+        ENDM
+
+        ORG 8000h
+hi80:   HI8 0
+        SAVEBIN "picovideo-hi8-0.bin", hi80, $ - hi80
+
+        ORG 8000h
+hi81:   HI8 1
+        SAVEBIN "picovideo-hi8-1.bin", hi81, $ - hi81

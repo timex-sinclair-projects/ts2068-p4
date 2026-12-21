@@ -149,6 +149,8 @@ static int flash_frame_count, flash_reversed;
                                    paper2 the four colours (mode 3) */
 #define CHUNK_WIDE  0x10        /* part of a line with no side border,
                                    all 640 pixels picture (mode 5) */
+#define CHUNK_HI8   0x20        /* 16 pixels of a mode 9 page, data the
+                                   page, read when the line is drawn */
 
 typedef struct {
   libspectrum_byte data, data2, ink, paper, ink2, paper2, flags, unused;
@@ -249,6 +251,15 @@ writebyte( libspectrum_word address, libspectrum_byte b )
   if( ts2068_contended[ address >> 13 ] )
     tstates += ts2068_contention[ tstates ];
   tstates += 3;
+
+  /* A PicoVideoHDMI's mode 9 window: the write also goes to its page,
+     ROM or not, while the memory is HOME's (busSnoop.c) */
+  if( picovideo.hi_window && ( ( address >> 8 ) & 0xc0 ) == picovideo.hi_win_base &&
+      !( scld_hsr & ( 1 << ( address >> 13 ) ) ) ) {
+    picovideo.hi_window[ address & 0x3fff ] = b;
+    if( chunk ) chunk[ address & 0x1fff ] = b;
+    return;
+  }
 
   if( chunk ) {
     if( picovideo.on ) {
@@ -454,6 +465,7 @@ port_write( libspectrum_word port, libspectrum_byte b )
     break;
 
   case 0x3b: case 0x20: case 0x21:     /* a PicoVideo board, if fitted */
+  case 0xe0: case 0xe1: case 0xe2: case 0xe3:
     beam_update();                      /* its palette and mode, from here on */
     picovideo_out( port, b );
     break;
@@ -493,6 +505,7 @@ frame_event_fn( libspectrum_dword event_tstates, int type, void *user_data )
   /* Fuse's display_frame: the rest of the picture, then a new one */
   beam_update();
   beam_done = 0;
+  picovideo_frame();
 
   event_frame( TS2068_TSTATES_PER_FRAME );
   tstates -= TS2068_TSTATES_PER_FRAME;
@@ -753,6 +766,10 @@ ts2068_set_picovideo( int on )
     picovideo.screen = malloc( 0x4000 );
     if( !picovideo.screen ) return -1;
   }
+  if( on && !picovideo.hi8 ) {
+    picovideo.hi8 = malloc( 2 * PICOVIDEO_HI8_PAGE );
+    if( !picovideo.hi8 ) return -1;
+  }
   beam_update();
   picovideo.on = on;
   picovideo_reset();
@@ -858,8 +875,9 @@ pv_attr( int plus, libspectrum_byte attr, libspectrum_byte *ink,
    SCLD's, but 64 columns' colours have no BRIGHT and the border is port
    FE's in every mode. Mode 3 is quad colour; mode 5, 80 columns, two
    characters a chunk across the whole line; mode 7, 64 columns with each
-   display file's attributes. Mode 4, and those not drawn (8 and up), show
-   DF1 as mode 0. With the palette on: its
+   display file's attributes; mode 9, PicoVideoHDMI's 512 x 192 from its
+   page, its border the 2068's colour. Mode 4, and those not drawn (8, and
+   10 up), show DF1 as mode 0. With the palette on: its
    colours, no FLASH, the border from table 0's paper. */
 static void
 beam_copy_pv( int end )
@@ -871,15 +889,20 @@ beam_copy_pv( int end )
   int mode = picovideo_mode( scld_dec );
   libspectrum_byte border, ink64, paper64;
 
-  border = plus ? picovideo.colors[ 8 | ( ula_last_byte & 0x07 ) ]
-                : ula_last_byte & 0x07;
+  border = plus && mode != 9 ? picovideo.colors[ 8 | ( ula_last_byte & 0x07 ) ]
+                             : ula_last_byte & 0x07;
   pv_attr( plus, picovideo_64_attr( scld_dec ), &ink64, &paper64 );
 
   for( ; beam_done < end; beam_done++, col++ ) {
     beam_chunk *c = &beam[ beam_done ];
     int x = col - BORDER_COLS, bmap, attr;
 
-    c->flags = plus ? CHUNK_RGB : 0;
+    c->flags = plus && mode != 9 ? CHUNK_RGB : 0;
+    if( mode == 9 && y >= 0 && y < SCREEN_LINES && x >= 0 && x < 32 ) {
+      c->data = picovideo.hi_shown;
+      c->flags = CHUNK_RGB | CHUNK_HI8;
+      continue;
+    }
     if( mode == 5 && y >= 0 && y < SCREEN_LINES ) {
       int ch = ( y >> 3 ) * 80 + 2 * col, row = y & 7;
       c->data = picovideo.font[ screen[ ch ] * 8 + row ];
@@ -1032,6 +1055,11 @@ ts2068_render_line( int line, libspectrum_byte *row )
   for( col = 0; col < BEAM_COLS; col++, c++, row += 16 ) {
     libspectrum_byte ink = c->ink, paper = c->paper, ink2, paper2;
 
+    if( c->flags & CHUNK_HI8 ) {        /* a mode 9 page, as it is now */
+      memcpy( row, picovideo.hi8 + c->data * PICOVIDEO_HI8_PAGE +
+              ( line - BORDER_LINES ) * 512 + ( col - BORDER_COLS ) * 16, 16 );
+      continue;
+    }
     if( c->flags & CHUNK_QUAD ) {
       const libspectrum_byte q[ 4 ] = { c->ink, c->paper, c->ink2, c->paper2 };
       for( i = 0; i < 4; i++ ) {

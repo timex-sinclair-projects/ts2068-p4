@@ -1,6 +1,9 @@
 /* picovideo.h: a PicoVideo board on the TS2068's bus, as its firmware 4.6
    answers it (timex-sinclair-projects/picovideo, coreB/busMain.c and
-   coreV/displayProc80.c): ULAplus, its registers, and the modes it adds.
+   coreV/displayProc80.c): ULAplus, its registers, and the modes it adds;
+   with PicoVideoHDMI's additions (its tsVidHdmiAudio/busSnoop.c and
+   colors.c), mode 9 and registers 50h-55h, on the numbers PicoVideo
+   reserved for them.
 
    The board watches the bus and draws its own picture; fitted, the
    machine's renderer (ts2068.c's beam_copy_pv) draws that picture rather
@@ -40,6 +43,21 @@
      44h-48h      the font index and font (44h-46h), the quad-colour
                   table (47h), the screen copy read back (48h). The font
                   starts as the board's (picovideo_font.c, code page 437)
+     mode 9       PicoVideoHDMI's 512 x 192, a byte a pixel (GGGRRRBB),
+                  line y at y * 512 in one of two 96K pages, which go
+                  black at power-on. Only through 41h (= 9, 40h on). 50h:
+                  the page shown, from the next whole frame; 51h: the
+                  page written. Bytes reach it through port E0h, at the
+                  address OUT E1h (bits 0-7), E2h (8-15) and E3h (16-17)
+                  set, which moves on after each and wraps at 96K; or
+                  the window: 52h = n (1-6), and a write to the 16K from
+                  53h (00h, 80h or C0h; 00h is the ROM's, which ignores
+                  it) while that memory is HOME's also goes to lines
+                  32(n - 1) to 32n - 1. The border is the 2068's colour,
+                  not the palette's. The page is read when the line is
+                  drawn, as the card scans it out.
+     54h, 55h     PicoVideoHDMI's gamma x 10 (13 at first) and normal-
+                  colour level (182): kept and read back, not applied
      7Fh          the firmware's version, 46h
      port 20h     IN: VGA sync, VSYNC bit 7 and HSYNC bit 6, low during
                   the pulse (640 x 480 at 60 Hz, from emulated time), and
@@ -69,7 +87,15 @@ typedef struct {
   uint8_t text_port, text_status;       /* port 20h */
   uint8_t test_port;            /* port 21h */
   uint8_t *screen;              /* its copy of 4000h-7FFFh, 16K, while on */
+  uint8_t hi_show, hi_write, hi_win, hi_win_base;     /* 50h-53h as written */
+  uint8_t gamma, normal;        /* 54h, 55h */
+  uint32_t hi_adr;              /* the next port E0h byte's place in the page */
+  uint8_t hi_shown;             /* the page shown this frame */
+  uint8_t *hi8;                 /* mode 9's two pages, while on */
+  uint8_t *hi_window;           /* the window's 16K in the page written, or NULL */
 } picovideo_t;
+
+#define PICOVIDEO_HI8_PAGE ( 512 * 192 )
 
 extern picovideo_t picovideo;
 
@@ -83,6 +109,13 @@ void picovideo_reset( void );
 int picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
                   uint64_t tstate_count );
 int picovideo_out( uint16_t port, uint8_t b );
+
+/* The start of a frame: a new page shown from here (50h) */
+static inline void
+picovideo_frame( void )
+{
+  picovideo.hi_shown = picovideo.hi_show & 1;
+}
 
 /* The mode the board shows, 0-15, for port FF's value: port FF's mode
    unless the palette is on and 41h forces one */

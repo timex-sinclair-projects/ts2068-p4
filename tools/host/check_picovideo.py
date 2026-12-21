@@ -42,11 +42,11 @@ def font_glyph(code):
     return vals[code]
 
 
-def run(prog, board, tmp):
+def run(prog, board, tmp, frames=320):
     screen = os.path.join(tmp, "screen.ppm")
     ram = os.path.join(tmp, "ram.bin")
     cmd = [RUN, "--rom0", os.path.join(ROMS, "tc2068-0.rom"),
-           "--rom1", os.path.join(ROMS, "tc2068-1.rom"), "--frames", "320",
+           "--rom1", os.path.join(ROMS, "tc2068-1.rom"), "--frames", str(frames),
            "--call", "0x8000", os.path.join(BASIC, prog),
            "--screen", screen, "--ram", ram]
     if board:
@@ -143,6 +143,19 @@ def main():
         cell(79, 23, BOX, FUSE[2], FUSE[7])
         cell(40, 12, A, FUSE[0], FUSE[7])
         check("80 columns: the border above", px(300, 10), FUSE[7], failures)
+
+        # Mode 9: x 64 + pixel, y 24 + line, a byte a pixel
+        def grid(x, y):
+            return (y // 12) * 16 + x // 32
+
+        def bands(x, y):
+            return 0xFF if x in (0, 511) or y in (0, 191) else (x + 2 * y) & 0xFF
+        for show, colour in ((0, grid), (1, bands)):
+            px, mem = run(f"picovideo-hi8-{show}.bin", True, tmp, 900)
+            for x, y in ((0, 0), (31, 11), (32, 12), (300, 100), (511, 191), (256, 5), (1, 1), (510, 190)):
+                check(f"mode 9 page {show} pixel {x},{y}", px(64 + x, 24 + y), rgb332(colour(x, y)), failures)
+            check(f"mode 9 page {show}: the border, the 2068's blue", px(10, 100), rgb332(0x02), failures)
+            check(f"mode 9 page {show}: 50h, 53h read back", tuple(mem[0x9000 - 0x4000:0x9002 - 0x4000]), (show, 0), failures)
 
     for f in failures:
         print("FAIL " + f)
