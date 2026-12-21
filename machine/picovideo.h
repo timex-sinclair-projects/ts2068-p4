@@ -110,6 +110,9 @@ int picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
                   uint64_t tstate_count );
 int picovideo_out( uint16_t port, uint8_t b );
 
+/* The mode 9 window again from 51h-53h, after they are set directly */
+void picovideo_window_update( void );
+
 /* The start of a frame: a new page shown from here (50h) */
 static inline void
 picovideo_frame( void )

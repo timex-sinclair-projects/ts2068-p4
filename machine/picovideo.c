@@ -114,8 +114,8 @@ picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
 }
 
 /* busSnoop.c's hiWinUpdate: the window's 16K, if 52h and 53h make one */
-static void
-window_update( void )
+void
+picovideo_window_update( void )
 {
   int ok = picovideo.hi_win >= 1 && picovideo.hi_win <= PICOVIDEO_HI8_PAGE / 16384 &&
            ( picovideo.hi_win_base == 0x00 || picovideo.hi_win_base == 0x80 ||
@@ -142,9 +142,9 @@ picovideo_out( uint16_t port, uint8_t b )
     case 0x42: picovideo.speccy_black = b; break;
     case 0x43: picovideo.mirror = b; break;
     case 0x50: picovideo.hi_show = b; break;
-    case 0x51: picovideo.hi_write = b; window_update(); break;
-    case 0x52: picovideo.hi_win = b; window_update(); break;
-    case 0x53: picovideo.hi_win_base = b; window_update(); break;
+    case 0x51: picovideo.hi_write = b; picovideo_window_update(); break;
+    case 0x52: picovideo.hi_win = b; picovideo_window_update(); break;
+    case 0x53: picovideo.hi_win_base = b; picovideo_window_update(); break;
     case 0x54: picovideo.gamma = b; break;
     case 0x55: picovideo.normal = b; break;
     case 0x44: picovideo.index = ( picovideo.index & 0xff00 ) | b; break;

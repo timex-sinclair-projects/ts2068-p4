@@ -15,6 +15,15 @@
      SCLD     ports F4 and FF (2)
      ZXPR     no ZX Printer (2)
 
+   With a PicoVideo board fitted (machine/picovideo.h), also:
+
+     PLTT     libspectrum's ULAplus chunk: flags (1: the palette on, 40h),
+              the register selected, the 64 colours, and 41h (67)
+     PVID     ours: version 1, then the registers (PVID_REGS bytes, below),
+              the font (2048) and the board's screen copy (16K)
+     PVHI     ours, for each mode 9 page with a byte that isn't 0: the page
+              (0 or 1), then its 96K
+
    We write the pages uncompressed, so saving needs no deflate. Loading
    inflates zlib-compressed pages, which libspectrum writes by default:
    zlib on the host, the ROM's miniz on the P4 (SZX_ROM_MINIZ, which the P4
@@ -38,6 +47,7 @@
 #endif
 
 #include "machine.h"
+#include "picovideo.h"
 
 #define MACHINE_TS2068 12
 #define VERSION_MAJOR 1
@@ -53,6 +63,11 @@
 #define JOY_NONE   8
 
 #define PAGE 0x4000
+#define PLTT_ENABLED 1
+#define PVID_VERSION 1
+#define PVID_REGS 32
+#define PVID_SIZE ( 1 + PVID_REGS + 2048 + 0x4000 )
+#define PVHI_SIZE ( 1 + PICOVIDEO_HI8_PAGE )
 
 /* SZX page number -> offset in HOME RAM (0x4000-0xFFFF) */
 static const struct { uint8_t page; uint16_t offset; } pages[3] = {
@@ -83,6 +98,58 @@ chunk( uint8_t *p, const char *id, uint32_t length )
   return put32( p + 4, length );
 }
 
+/* A mode 9 page that isn't all black, so worth saving */
+static int
+hi8_used( int page )
+{
+  const uint8_t *p = picovideo.hi8 + page * PICOVIDEO_HI8_PAGE;
+  size_t i;
+
+  for( i = 0; i < PICOVIDEO_HI8_PAGE; i++ ) if( p[i] ) return 1;
+  return 0;
+}
+
+size_t
+ts2068_szx_size( void )
+{
+  /* the most: both pages, whatever they hold now */
+  return TS2068_SZX_SIZE +
+         ( picovideo.on ? 8 + 67 + 8 + PVID_SIZE + 2 * ( 8 + PVHI_SIZE ) : 0 );
+}
+
+/* The board's registers, in PVID's order */
+static void
+pvid_regs( uint8_t *r )
+{
+  memset( r, 0, PVID_REGS );
+  r[0] = picovideo.enable; r[1] = picovideo.vmode; r[2] = picovideo.speccy_black;
+  r[3] = picovideo.mirror; r[4] = picovideo.index; r[5] = picovideo.index >> 8;
+  memcpy( r + 6, picovideo.quad, 4 );
+  r[10] = picovideo.text_port; r[11] = picovideo.text_status;
+  r[12] = picovideo.test_port;
+  r[13] = picovideo.hi_show; r[14] = picovideo.hi_write;
+  r[15] = picovideo.hi_win; r[16] = picovideo.hi_win_base;
+  r[17] = picovideo.gamma; r[18] = picovideo.normal;
+  r[19] = picovideo.hi_adr; r[20] = picovideo.hi_adr >> 8; r[21] = picovideo.hi_adr >> 16;
+  r[22] = picovideo.hi_shown;
+}
+
+static void
+pvid_set( const uint8_t *r )
+{
+  picovideo.enable = r[0]; picovideo.vmode = r[1]; picovideo.speccy_black = r[2];
+  picovideo.mirror = r[3]; picovideo.index = r[4] | r[5] << 8;
+  memcpy( picovideo.quad, r + 6, 4 );
+  picovideo.text_port = r[10]; picovideo.text_status = r[11];
+  picovideo.test_port = r[12];
+  picovideo.hi_show = r[13]; picovideo.hi_write = r[14];
+  picovideo.hi_win = r[15]; picovideo.hi_win_base = r[16];
+  picovideo.gamma = r[17]; picovideo.normal = r[18];
+  picovideo.hi_adr = ( r[19] | r[20] << 8 | (uint32_t)r[21] << 16 ) % PICOVIDEO_HI8_PAGE;
+  picovideo.hi_shown = r[22] & 1;
+  picovideo_window_update();
+}
+
 size_t
 ts2068_szx_save( uint8_t *buf, size_t size )
 {
@@ -90,7 +157,7 @@ ts2068_szx_save( uint8_t *buf, size_t size )
   uint8_t *p = buf, flags = 0;
   int i;
 
-  if( size < TS2068_SZX_SIZE ) return 0;
+  if( size < ts2068_szx_size() ) return 0;
   ts2068_snap_get( &s );
 
   memcpy( p, "ZXST", 4 );
@@ -145,6 +212,30 @@ ts2068_szx_save( uint8_t *buf, size_t size )
   p = chunk( p, "ZXPR", 2 );
   p = put16( p, 0 );
 
+  if( picovideo.on ) {
+    p = chunk( p, "PLTT", 67 );
+    *p++ = picovideo.enable ? PLTT_ENABLED : 0;
+    *p++ = picovideo.reg;
+    memcpy( p, picovideo.colors, 64 ); p += 64;
+    *p++ = picovideo.vmode;
+
+    p = chunk( p, "PVID", PVID_SIZE );
+    *p++ = PVID_VERSION;
+    pvid_regs( p ); p += PVID_REGS;
+    memcpy( p, picovideo.font, 2048 ); p += 2048;
+    if( picovideo.screen ) memcpy( p, picovideo.screen, 0x4000 );
+    else memset( p, 0, 0x4000 );
+    p += 0x4000;
+
+    for( i = 0; i < 2; i++ ) {
+      if( !picovideo.hi8 || !hi8_used( i ) ) continue;
+      p = chunk( p, "PVHI", PVHI_SIZE );
+      *p++ = i;
+      memcpy( p, picovideo.hi8 + i * PICOVIDEO_HI8_PAGE, PICOVIDEO_HI8_PAGE );
+      p += PICOVIDEO_HI8_PAGE;
+    }
+  }
+
   return p - buf;
 }
 
@@ -191,6 +282,7 @@ ts2068_szx_load( const uint8_t *buf, size_t size )
 {
   ts2068_snap_t s;
   const uint8_t *p = buf, *end = buf + size;
+  const uint8_t *pltt = NULL, *pvid = NULL, *pvhi[2] = { NULL, NULL };
   int version, err, pass;
 
   if( size < 8 || memcmp( buf, "ZXST", 4 ) || buf[6] != MACHINE_TS2068 )
@@ -236,6 +328,15 @@ ts2068_szx_load( const uint8_t *buf, size_t size )
       } else if( !memcmp( p, "SCLD", 4 ) ) {
         if( len != 2 ) return TS2068_SZX_CORRUPT;
         s.hsr = d[0]; s.dec = d[1];
+      } else if( !memcmp( p, "PLTT", 4 ) ) {
+        if( len < 66 ) return TS2068_SZX_CORRUPT;
+        pltt = d;
+      } else if( !memcmp( p, "PVID", 4 ) ) {
+        if( len != PVID_SIZE || d[0] != PVID_VERSION ) return TS2068_SZX_CORRUPT;
+        pvid = d;
+      } else if( !memcmp( p, "PVHI", 4 ) ) {
+        if( len != PVHI_SIZE || d[0] > 1 ) return TS2068_SZX_CORRUPT;
+        pvhi[ d[0] ] = d + 1;
       } else if( !memcmp( p, "DOCK", 4 ) ) {
         if( len < 3 || d[2] > 7 ) return TS2068_SZX_CORRUPT;
         if( get16( d ) & DOCK_EXROMDOCK ) return TS2068_SZX_UNSUPPORTED;
@@ -245,6 +346,24 @@ ts2068_szx_load( const uint8_t *buf, size_t size )
     /* Between the passes: the machine, then its RAM on the second */
     if( !pass ) ts2068_snap_set( &s );
   }
-  ts2068_home_ram_written( 0x4000, 0xc000 );
+
+  /* The board: as it was, or as at power-on with RAM copied in */
+  if( picovideo.on ) {
+    picovideo_reset();
+    ts2068_home_ram_written( 0x4000, 0xc000 );
+    if( pltt ) {
+      picovideo.enable = pltt[0] & PLTT_ENABLED;
+      picovideo.reg = pltt[1];
+      memcpy( picovideo.colors, pltt + 2, 64 );
+    }
+    if( pvid ) {
+      pvid_set( pvid + 1 );
+      memcpy( picovideo.font, pvid + 1 + PVID_REGS, 2048 );
+      if( picovideo.screen ) memcpy( picovideo.screen, pvid + 1 + PVID_REGS + 2048, 0x4000 );
+    }
+    for( pass = 0; pass < 2; pass++ )
+      if( pvhi[ pass ] && picovideo.hi8 )
+        memcpy( picovideo.hi8 + pass * PICOVIDEO_HI8_PAGE, pvhi[ pass ], PICOVIDEO_HI8_PAGE );
+  }
   return 0;
 }

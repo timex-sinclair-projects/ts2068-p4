@@ -42,18 +42,22 @@ def font_glyph(code):
     return vals[code]
 
 
-def run(prog, board, tmp, frames=320):
+def run(prog, board, tmp, frames=320, extra=(), raw=False):
     screen = os.path.join(tmp, "screen.ppm")
     ram = os.path.join(tmp, "ram.bin")
     cmd = [RUN, "--rom0", os.path.join(ROMS, "tc2068-0.rom"),
            "--rom1", os.path.join(ROMS, "tc2068-1.rom"), "--frames", str(frames),
-           "--call", "0x8000", os.path.join(BASIC, prog),
-           "--screen", screen, "--ram", ram]
+           "--screen", screen, "--ram", ram, *extra]
+    if prog:
+        cmd += ["--call", "0x8000", os.path.join(BASIC, prog)]
     if board:
         cmd.append("--picovideo")
     subprocess.run(cmd, check=True)
     with open(screen, "rb") as f:
         data = f.read()
+    if raw:
+        with open(ram, "rb") as f:
+            return data, f.read()
     header_end = 0
     for _ in range(3):                  # P6, size, depth
         header_end = data.index(b"\n", header_end) + 1
@@ -156,6 +160,25 @@ def main():
                 check(f"mode 9 page {show} pixel {x},{y}", px(64 + x, 24 + y), rgb332(colour(x, y)), failures)
             check(f"mode 9 page {show}: the border, the 2068's blue", px(10, 100), rgb332(0x02), failures)
             check(f"mode 9 page {show}: 50h, 53h read back", tuple(mem[0x9000 - 0x4000:0x9002 - 0x4000]), (show, 0), failures)
+
+        # Snapshots: run on, or save and load again and run on, the same
+        szx = os.path.join(tmp, "board.szx")
+        for prog, frames in (("plus", 320), ("quad", 320), ("text80", 320),
+                             ("mode7", 320), ("through", 320), ("hi8-1", 900)):
+            want = run(f"picovideo-{prog}.bin", True, tmp, frames + 3, raw=True)
+            run(f"picovideo-{prog}.bin", True, tmp, frames, ("--save-szx", szx))
+            got = run(None, True, tmp, 3, ("--load-szx", szx), raw=True)
+            check(f"snapshot of {prog}: the picture, run on", got[0] == want[0], True, failures)
+            check(f"snapshot of {prog}: RAM, run on", got[1] == want[1], True, failures)
+            size = os.path.getsize(szx)
+            pages = 2 if prog == "hi8-1" else 0
+            check(f"snapshot of {prog}: its size", size,
+                  49327 + 8 + 67 + 8 + 1 + 32 + 2048 + 16384 + pages * (8 + 1 + 512 * 192), failures)
+        # Without the board, the snapshot loads and the picture is RAM's
+        run("picovideo-quad.bin", True, tmp, 320, ("--save-szx", szx))
+        got = run(None, False, tmp, 3, ("--load-szx", szx), raw=True)
+        want = run("picovideo-quad.bin", False, tmp, 323, raw=True)
+        check("board snapshot without the board: RAM", got[1] == want[1], True, failures)
 
     for f in failures:
         print("FAIL " + f)

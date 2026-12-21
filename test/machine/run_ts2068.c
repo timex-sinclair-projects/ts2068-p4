@@ -262,11 +262,14 @@ main( int argc, char **argv )
   if( state ) write_state( state, frames );
   if( screen ) write_screen( screen );
   if( save_szx ) {
-    static uint8_t s[ TS2068_SZX_SIZE ];
-    size_t n = ts2068_szx_save( s, sizeof( s ) );
+    size_t size = ts2068_szx_size(), n;
+    uint8_t *s = malloc( size );
+    if( !s ) { perror( save_szx ); return 1; }
+    n = ts2068_szx_save( s, size );
     FILE *f = fopen( save_szx, "wb" );
     if( !f || fwrite( s, 1, n, f ) != n ) { perror( save_szx ); return 1; }
     fclose( f );
+    free( s );
   }
   if( ramfile ) {
     FILE *f = fopen( ramfile, "wb" );

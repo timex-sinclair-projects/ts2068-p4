@@ -25,7 +25,7 @@ The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on 
 - **A sharp picture**: the screen and a 4-pixel border at exactly 3×, 792×600, filling the panel's height. In 64-column mode each pair of pixels becomes left, blend, right.
 - **ROMs**: it starts with the TS-Pico ROM. **Load ROM** boots any other from `/TS2068/ROMS` on the card: a 32K ROM, or a 16K HOME ROM with its EXROM.
 - **DOCK cartridges** from `/TS2068/DOCK`: `.dck` files, or a cartridge's ROM as it is (8K to 64K).
-- **Snapshots** in SZX, Fuse's format: save one to `/TS2068/SNAPS` in about a third of a second, load one in less. Snapshots saved by Fuse load too.
+- **Snapshots** in SZX, Fuse's format: save one to `/TS2068/SNAPS` in about a third of a second, load one in less. Snapshots saved by Fuse load too. With a PicoVideo board fitted, a snapshot keeps the board as well: its palette in SZX's ULAplus chunk, which Fuse reads, and its registers, font, screen and mode 9 pages in chunks of its own.
 
 ### The TS-Pico
 

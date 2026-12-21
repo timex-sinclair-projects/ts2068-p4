@@ -157,13 +157,21 @@ void ts2068_snap_set( const ts2068_snap_t *snap );
 
 /* SZX (zx-state) snapshots, as libspectrum writes them for a TS2068
    (machine/szx.c). Save writes the machine as it is now, between frames,
-   into buf: uncompressed, TS2068_SZX_SIZE bytes; 0 if size is too
-   small. Load restores one, compressed or not; 0, or a TS2068_SZX_ error.
+   into buf, which needs ts2068_szx_size() bytes (TS2068_SZX_SIZE without a
+   PicoVideo board, about 260K with): uncompressed; the length used, or 0
+   if size is too small. With
+   the board fitted it adds its palette (PLTT, as libspectrum's), and the
+   rest of it in chunks of ours that libspectrum skips: PVID (registers,
+   font, screen copy) and a PVHI for each mode 9 page that isn't all
+   black. Loading a snapshot without them into a machine with the board
+   resets the board, which then copies RAM; with them into one without,
+   they are skipped. Load restores one, compressed or not; 0, or a TS2068_SZX_ error.
    A snapshot with DOCK pages (a cartridge) can't be loaded, and a saved
    one doesn't hold the cartridge. After an error in the RAM pages, HOME RAM may be partly
    loaded and the machine should be reset. */
 #define TS2068_SZX_SIZE ( 8 + 8 + 37 + 8 + 8 + 6 + 8 + 5 + 3 * ( 8 + 3 + 0x4000 ) + \
                           8 + 18 + 8 + 2 + 8 + 2 )
+size_t ts2068_szx_size( void );
 size_t ts2068_szx_save( uint8_t *buf, size_t size );
 int ts2068_szx_load( const uint8_t *buf, size_t len );
 

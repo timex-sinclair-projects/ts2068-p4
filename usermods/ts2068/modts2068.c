@@ -481,10 +481,11 @@ static int snap_request(int op, uint8_t *buf, size_t len) {
     return snap.result;
 }
 
-// snapshot() -> the machine as an SZX file, uncompressed (about 48K)
+// snapshot() -> the machine as an SZX file, uncompressed (about 48K; with a
+// PicoVideo board up to 260K, its mode 9 pages saved only if used)
 static mp_obj_t snapshot(void) {
     vstr_t v;
-    vstr_init_len(&v, TS2068_SZX_SIZE);
+    vstr_init_len(&v, ts2068_szx_size());
     v.len = snap_request(SNAP_SAVE, (uint8_t *)v.buf, v.len);
     return mp_obj_new_bytes_from_vstr(&v);
 }
