@@ -23,18 +23,18 @@ The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on 
   | 64 columns | 512×192, in one of eight ink and paper pairs |
 
 - **A sharp picture**: the screen and a 4-pixel border at exactly 3×, 792×600, filling the panel's height. In 64-column mode each pair of pixels becomes left, blend, right.
-- **ROMs**: it starts with the TS-Pico ROM. **Load ROM** boots any other from `/TS2068/ROMS` on the card: a 32K ROM, or a 16K HOME ROM with its EXROM.
+- **ROMs**: it starts with the TS-Pico's ROM 2.5 (`TSPICO-25.ROM`). **Load ROM** boots any other from `/TS2068/ROMS` on the card: a 32K ROM, or a 16K HOME ROM with its EXROM.
 - **DOCK cartridges** from `/TS2068/DOCK`: `.dck` files, or a cartridge's ROM as it is (8K to 64K).
 - **Snapshots** in SZX, Fuse's format: save one to `/TS2068/SNAPS` in about a third of a second, load one in less. Snapshots saved by Fuse load too. With a PicoVideo board fitted, a snapshot keeps the board as well: its palette in SZX's ULAplus chunk, which Fuse reads, and its registers, font, screen and mode 9 pages in chunks of its own.
 
 ### The TS-Pico
 
-- **The real firmware**, the TS-Pico's own MicroPython (v2.5.8, a pinned submodule), unmodified, on the P4's second core. It talks to the emulated machine through the same ports, 0Eh and 0Fh, as on a real TS-Pico.
+- **The real firmware**, the TS-Pico's own MicroPython (v2.5.8, a pinned submodule) with its ROM 2.5, unmodified, on the P4's second core. It talks to the emulated machine through the same ports, 0Eh and 0Fh, as on a real TS-Pico.
 - **The tape is the SD card**: `LOAD`, `SAVE`, `VERIFY` and `MERGE` go to TAP files in `/TAP`.
 - **Its `tpi:` commands**: `CAT` and `dir`, folders (`cd`, `md`), mounting a TAP by name, number or wildcard (`LOAD "tpi:game.tap"`), moving through a tape (`ffw`, `rew`), new and appended TAPs, `info` and `help`.
 - **Native files and streams**: `f:` files, and `OPEN #`, `PRINT #` and `INPUT #` to them.
 - **The virtual printer**: after `SAVE "tpi:picopt"`, `LPRINT`, `LLIST` and `COPY` go to the card.
-- **Checked against the real thing**: in the firmware's own test sessions, the bytes on the bus are the same as with Fuse or ZEsarUX and a TS-Pico, for 2,451 and 2,095 frames.
+- **Checked against the real thing**: in the firmware's own test sessions, the bytes on the bus are the same as with Fuse or ZEsarUX and a TS-Pico, for 2,451 and 2,160 frames, recorded with v2.5.8 and ROM 2.5.
 - **Firmware updates from the card**: put new `.py` or `.mpy` files in `/TS2068/TS`, and they replace the firmware at the next start. The old copy is kept.
 - **Not on the P4:** the TS-Pico's flash ROM slots, booting from them, and ZX Spectrum mode (`tpi:zx48`) aren't wired up; **Load ROM** and **Cartridge** in the menu do that job. Neither are its cassette mode and real printer, which need hardware the panel doesn't have.
 
@@ -82,7 +82,9 @@ You need [esptool](https://docs.espressif.com/projects/esptool/) (`pip install e
    ```bash
    esptool --chip esp32p4 --port PORT write-flash 0x0 ts2068-p4-VERSION.bin
    ```
-3. Unzip the card zip onto a FAT32 microSD card, put it in the panel, and reset it. The TS2068 starts with the TS-Pico ROM.
+3. Unzip the card zip onto a FAT32 microSD card, put it in the panel, and reset it. The TS2068 starts with the TS-Pico's ROM 2.5.
+
+A card set up for an earlier release still boots the ROM its settings name (`TSPICO-23.ROM`, ROM 2.3). To move it to ROM 2.5, copy `TSPICO-25.ROM` from the new card zip into `/TS2068/ROMS` and pick it with **Load ROM**; the choice is kept.
 
 To pick another ROM, use **Load ROM** in the menu; ROM files go in `/TS2068/ROMS` on the card. DOCK cartridges go in `/TS2068/DOCK`, as `.dck` files or the cartridge's ROM as it is (8K to 64K); **Cartridge** in the menu puts one in, or takes it out, and resets the machine.
 
