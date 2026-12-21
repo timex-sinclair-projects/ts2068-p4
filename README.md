@@ -6,6 +6,45 @@ A standalone Timex/Sinclair 2068 with a TS-Pico, running on an Elecrow CrowPanel
 
 The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on the other. See [PLAN.md](PLAN.md) for the architecture and phases.
 
+## Features
+
+### The TS2068
+
+- **Fuse's Z80 core**, which passes Fuse's core tests (1,356 of 1,356) and zexdoc and zexall (67 of 67 each, undocumented flags included).
+- **Fuse's TS2068**: the SCLD, paging and memory contention, at the real timing: 3.528 MHz, 58,688 T-states a frame, 60.11 Hz. After up to 3,000 frames the registers, T-state count and screen match Fuse exactly, with the stock, TS-Pico and test ROMs, and with OS-64 as a DOCK cartridge.
+- **The AY-3-8912 and the beeper**, through Fuse's sound code, sample for sample the same as Fuse. Mono, 44.1 kHz, out of the panel's speaker outputs.
+- **Every video mode the SCLD has**, drawn as the beam goes, so changes mid-frame show:
+
+  | Mode | What it is |
+  |---|---|
+  | Standard | 256×192, 32×24 attributes, the display file at 4000h |
+  | Second screen | the same, from a second display file at 6000h, for flipping between two screens |
+  | Hi-color | 256×192 with an attribute for every 8×1 pixels, not 8×8 |
+  | 64 columns | 512×192, in one of eight ink and paper pairs |
+
+- **A sharp picture**: the screen and a 4-pixel border at exactly 3×, 792×600, filling the panel's height. In 64-column mode each pair of pixels becomes left, blend, right.
+- **ROMs**: it starts with the TS-Pico ROM. **Load ROM** boots any other from `/TS2068/ROMS` on the card: a 32K ROM, or a 16K HOME ROM with its EXROM.
+- **DOCK cartridges** from `/TS2068/DOCK`: `.dck` files, or a cartridge's ROM as it is (8K to 64K).
+- **Snapshots** in SZX, Fuse's format: save one to `/TS2068/SNAPS` in about a third of a second, load one in less. Snapshots saved by Fuse load too.
+
+### The TS-Pico
+
+- **The real firmware**, the TS-Pico's own MicroPython (v2.3.1, a pinned submodule), unmodified, on the P4's second core. It talks to the emulated machine through the same ports, 0Eh and 0Fh, as on a real TS-Pico.
+- **The tape is the SD card**: `LOAD`, `SAVE`, `VERIFY` and `MERGE` go to TAP files in `/TAP`.
+- **Its `tpi:` commands**: `CAT` and `dir`, folders (`cd`, `md`), mounting a TAP by name, number or wildcard (`LOAD "tpi:game.tap"`), moving through a tape (`ffw`, `rew`), new and appended TAPs, `info` and `help`.
+- **Native files and streams**: `f:` files, and `OPEN #`, `PRINT #` and `INPUT #` to them.
+- **The virtual printer**: after `SAVE "tpi:picopt"`, `LPRINT`, `LLIST` and `COPY` go to the card.
+- **Checked against the real thing**: in the firmware's own test sessions, the bytes on the bus are the same as with Fuse or ZEsarUX and a TS-Pico, for 2,451 and 2,095 frames.
+- **Firmware updates from the card**: put new `.py` or `.mpy` files in `/TS2068/TS`, and they replace the firmware at the next start. The old copy is kept.
+- **Not on the P4:** the TS-Pico's flash ROM slots, booting from them, and ZX Spectrum mode (`tpi:zx48`) aren't wired up; **Load ROM** and **Cartridge** in the menu do that job. Neither are its cassette mode and real printer, which need hardware the panel doesn't have.
+
+### The panel
+
+- **A menu** beside the picture: Load ROM, Cartridge, Load snapshot, Save snapshot, Reset, Keyboard, and a volume slider. Your choices are kept on the card.
+- **A Bluetooth keyboard** (BLE only). The keys type what they say; Ctrl or Alt is SYMBOL SHIFT, Esc is BREAK, Tab is extended mode, and the arrows, Backspace, Caps Lock, F1 to F4 (EDIT, GRAPHICS, TRUE VIDEO, INV. VIDEO), the keypad and the volume keys all work. It's remembered across firmware updates, and pairs again by itself if it forgets the panel.
+- **An on-screen keyboard**, all 40 keys, multitouch so the shifts work; off unless you turn it on from the Keyboard page.
+- **Smooth**: the emulator takes about 5 ms of each 16.6 ms frame, and the panel runs at 60.10 Hz, triple-buffered, with no tearing and no late frames in testing.
+
 ## Layout
 
 | Path | Contents |
@@ -46,7 +85,7 @@ You need [esptool](https://docs.espressif.com/projects/esptool/) (`pip install e
 
 To pick another ROM, use **Load ROM** in the menu; ROM files go in `/TS2068/ROMS` on the card. DOCK cartridges go in `/TS2068/DOCK`, as `.dck` files or the cartridge's ROM as it is (8K to 64K); **Cartridge** in the menu puts one in, or takes it out, and resets the machine.
 
-Writing the whole image also clears a paired Bluetooth keyboard: pair it again from the menu.
+Writing the whole image wipes the flash, but a paired Bluetooth keyboard comes back: its pairing is kept on the card too.
 
 ## Getting the source
 
