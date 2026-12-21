@@ -19,6 +19,10 @@
 ;                        clear, written with CCh; 64 columns (OUT 255,6).
 ;                        The board shows CCh then F0h in each column; the
 ;                        2068's own RAM holds CCh.
+;   picovideo-text80.bin 80 columns (OUT 255,5), as pvcompat steps 5-6:
+;                        every character A, black on white (38h); B, at
+;                        row 0 column 1 and row 23 column 79, red ink on
+;                        white (3Ah), and given a box through 44h-46h.
 ;   picovideo-mode7.bin  the palette off, OUT 255,7: DF1 all ink, attribute
 ;                        ink 2 (red); DF2 all paper, attribute paper 4
 ;                        (green). With the board: red and green columns;
@@ -235,3 +239,42 @@ through: di
 .stop:  jr .stop
 
         SAVEBIN "picovideo-through.bin", through, $ - through
+
+; ---- 80 columns
+        ORG 8000h
+text80: di
+        ld hl,4000h             ; characters: A
+        ld de,4001h
+        ld bc,1919
+        ld (hl),'A'
+        ldir
+        ld hl,4000h + 1920      ; attributes: black on white
+        ld de,4000h + 1921
+        ld bc,1919
+        ld (hl),38h
+        ldir
+        ld a,'B'
+        ld (4000h + 1),a
+        ld (4000h + 23 * 80 + 79),a
+        ld a,3Ah
+        ld (4000h + 1920 + 1),a
+        ld (4000h + 1920 + 23 * 80 + 79),a
+        REG 44h, low ('B' * 8)  ; the font index: B's first line
+        REG 45h, high ('B' * 8)
+        ld bc,ULAREG
+        ld a,46h
+        out (c),a
+        ld b,high ULADAT
+        ld hl,box
+        ld d,8
+.fb:    ld a,(hl)
+        out (c),a
+        inc hl
+        dec d
+        jr nz,.fb
+        ld a,5
+        out (0FFh),a
+.stop:  jr .stop
+box:    db 0FFh, 81h, 81h, 81h, 81h, 81h, 81h, 0FFh
+
+        SAVEBIN "picovideo-text80.bin", text80, $ - text80

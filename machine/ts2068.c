@@ -147,6 +147,8 @@ static int flash_frame_count, flash_reversed;
 #define CHUNK_SPLIT 0x04        /* data2 in ink2 and paper2 (mode 7) */
 #define CHUNK_QUAD  0x08        /* two bits a pixel: ink, paper, ink2,
                                    paper2 the four colours (mode 3) */
+#define CHUNK_WIDE  0x10        /* part of a line with no side border,
+                                   all 640 pixels picture (mode 5) */
 
 typedef struct {
   libspectrum_byte data, data2, ink, paper, ink2, paper2, flags, unused;
@@ -854,9 +856,10 @@ pv_attr( int plus, libspectrum_byte attr, libspectrum_byte *ink,
    makeScanLine), from its own copy of the screen. Its mode is port FF's,
    or register 41h's with the palette on. Modes 0, 1, 2 and 6 are the
    SCLD's, but 64 columns' colours have no BRIGHT and the border is port
-   FE's in every mode. Mode 3 is quad colour; mode 7, 64 columns with
-   each display file's attributes. Mode 4, and those not drawn yet (5, 80
-   columns; 8 and up), show DF1 as mode 0. With the palette on: its
+   FE's in every mode. Mode 3 is quad colour; mode 5, 80 columns, two
+   characters a chunk across the whole line; mode 7, 64 columns with each
+   display file's attributes. Mode 4, and those not drawn (8 and up), show
+   DF1 as mode 0. With the palette on: its
    colours, no FLASH, the border from table 0's paper. */
 static void
 beam_copy_pv( int end )
@@ -877,6 +880,15 @@ beam_copy_pv( int end )
     int x = col - BORDER_COLS, bmap, attr;
 
     c->flags = plus ? CHUNK_RGB : 0;
+    if( mode == 5 && y >= 0 && y < SCREEN_LINES ) {
+      int ch = ( y >> 3 ) * 80 + 2 * col, row = y & 7;
+      c->data = picovideo.font[ screen[ ch ] * 8 + row ];
+      c->data2 = picovideo.font[ screen[ ch + 1 ] * 8 + row ];
+      pv_attr( plus, screen[ 1920 + ch ], &c->ink, &c->paper );
+      pv_attr( plus, screen[ 1920 + ch + 1 ], &c->ink2, &c->paper2 );
+      c->flags |= CHUNK_HIRES | CHUNK_SPLIT | CHUNK_WIDE;
+      continue;
+    }
     if( y < 0 || y >= SCREEN_LINES || x < 0 || x >= 32 ) {
       c->data = c->data2 = 0;
       c->ink = c->paper = border;
@@ -1010,10 +1022,12 @@ int
 ts2068_render_line( int line, libspectrum_byte *row )
 {
   const beam_chunk *c = &beam[ line * BEAM_COLS ];
-  int col, i, rgb = 0;
+  int col, i, rgb = 0, wide = 0;
 
-  for( col = 0; col < BEAM_COLS; col++ )
+  for( col = 0; col < BEAM_COLS; col++ ) {
     rgb |= c[ col ].flags & CHUNK_RGB;
+    wide |= c[ col ].flags & CHUNK_WIDE;
+  }
 
   for( col = 0; col < BEAM_COLS; col++, c++, row += 16 ) {
     libspectrum_byte ink = c->ink, paper = c->paper, ink2, paper2;
@@ -1047,7 +1061,7 @@ ts2068_render_line( int line, libspectrum_byte *row )
         row[ 2 * i ] = row[ 2 * i + 1 ] = c->data & ( 0x80 >> i ) ? ink : paper;
     }
   }
-  return rgb ? 1 : 0;
+  return ( rgb ? TS2068_LINE_RGB : 0 ) | ( wide ? TS2068_LINE_WIDE : 0 );
 }
 
 void

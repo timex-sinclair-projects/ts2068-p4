@@ -521,3 +521,8 @@ Before the run, three files the firmware had written in earlier runs were moved 
 
 - **Checked:** `make -C test/machine picovideo` adds pvcompat's quad pattern (bands and stripes, the border) and a write-through test (each 64-column cell CCh from DF1, F0h from the board's DF2, the 2068's RAM CCh); `compare` and `szx` unchanged. On the panel: `display_check` 0 for both, emulator 4.6 ms and display 3.1-3.5 ms a frame, no late frames.
 - **Not yet:** 80 columns (mode 5) and the board's VGA font; the board's state isn't in snapshots.
+
+**PicoVideo stage 3: 80 columns (2026-12-20).** Mode 5 as `makeScanLine` draws it: 80 x 24 characters from the board's copy, codes at 4000h, 80 a row, attributes 1920 bytes on, each line of a character from the board's font (registers 44h-46h), which starts as PicoVideo's (`machine/picovideo_font.c`, its `vgaFont`: VileR's Bm437 ACM VGA 8x8, CC BY-SA 4.0). A chunk holds two characters and the whole 640-pixel line is picture, so `ts2068_render_line` returns flags now: `TS2068_LINE_RGB` and `TS2068_LINE_WIDE`. The panel shows a wide line whole: each 5 columns as 6 panel pixels (a, a/4 + 3b/4, b/2 + c/2, c/2 + d/2, 3d/4 + e/4, e), 768 wide, centred in the 792, black either side; vertically 3x as before.
+
+- **Checked:** `make -C test/machine picovideo` adds 80 columns (the default A, a box loaded into B through 44h-46h, the border above). On the panel: `display_check` 0, emulator 5.1 ms and display 3.6 ms a frame; with the palette changing every frame (every wide line redrawn) 6.1 ms and 7.9 ms, no late frames.
+- **Not done:** PicoVideoHDMI's mode 9 (512 x 192, 256 colours, its own memory through ports E0h-E3h); the board's state in snapshots.

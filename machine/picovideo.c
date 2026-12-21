@@ -32,6 +32,7 @@ picovideo_reset( void )
   picovideo.on = on;
   picovideo.screen = screen;
   if( screen ) memset( screen, 0, SCREEN_SIZE );
+  memcpy( picovideo.font, picovideo_font_default, sizeof( picovideo.font ) );
   memcpy( picovideo.quad, quad_default, sizeof( quad_default ) );
 }
 

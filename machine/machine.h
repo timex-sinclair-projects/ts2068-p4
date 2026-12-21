@@ -92,8 +92,13 @@ void ts2068_render( uint8_t *pixels, uint8_t *rgb );
 
 /* One line of the same picture, 0-239, into TS2068_SCREEN_WIDTH bytes:
    so a display can take the picture a line at a time without holding
-   all 150K of it. 1 if the line is GGGRRRBB, 0 if colours 0-15; for
-   ts2068_render, the same for each line into rgb[ 240 ], unless NULL. */
+   all 150K of it. Returns flags: TS2068_LINE_RGB if the line is
+   GGGRRRBB, not colours 0-15; TS2068_LINE_WIDE if it has no side border,
+   all 640 pixels picture (a PicoVideo's 80 columns), so a display that
+   crops the border should show it whole. For ts2068_render, the same
+   for each line into rgb[ 240 ], unless NULL. */
+#define TS2068_LINE_RGB  0x01
+#define TS2068_LINE_WIDE 0x02
 int ts2068_render_line( int line, uint8_t *row );
 
 /* A PicoVideo board (picovideo.h), fitted or not: its ULAplus palette,

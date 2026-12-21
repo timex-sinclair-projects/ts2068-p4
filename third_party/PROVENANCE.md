@@ -8,7 +8,7 @@ These are pinned checkouts, used for reading and for lifting from. Nothing under
 
 | Path | Repo | Pin | Commit | License |
 |---|---|---|---|---|
-| `firmware` | https://github.com/timex-sinclair-projects/tspico-firmware-build | `v2.3.1` | `58ccbcdf4145ca07acd613c57de34639d976ef59` | MIT (code), CC BY 4.0 (docs) |
+| `firmware` | https://github.com/timex-sinclair-projects/tspico-firmware-build | `v2.5.8` | `992c4309b3091e46305542198eaff4a559de876c` | MIT (code), CC BY 4.0 (docs) |
 | `third_party/fuse-tspico` | https://github.com/timex-sinclair-projects/fuse-tspico | `tspico-v1.10.0-1` | `a43958dd428768b11b7d45a03197ded5ee4b84f9` | GPL-2.0-or-later |
 | `third_party/libspectrum` | https://git.code.sf.net/p/fuse-emulator/libspectrum | `master` (`libspectrum-1.7.0-11`) | `2d95bbd9c70d540cf093c3dfffc6d5a0da528997` | GPL-2.0-or-later |
 | `third_party/ZX-ESPectrum-IDF` | https://github.com/EremusOne/ZX-ESPectrum-IDF | `v1.4.15` | `2a2c3350eb2b26dd871fc1f98cbf4f6c93c41948` | GPL-3.0 |
@@ -36,6 +36,8 @@ One row per file copied into `machine/`, `z80/`, `z80_jls/` or `tspico/`. Note a
 | `machine/szx.c`, `tools/host/szx_resave.c`, `tools/host/compare_szx.py` | (ours) | | | SZX snapshots. The format is libspectrum's (`third_party/libspectrum`, `szx.c`), followed byte for byte but not copied; `szx_resave` links the reference libspectrum to check it |
 | `z80_jls/z80_jls.cpp`, `z80_jls/z80_jls.h` | `third_party/ZX-ESPectrum-IDF` | `src/Z80_JLS.cpp`, `include/Z80_JLS/z80.h` | `2a2c335` | GPL-3.0. ESPectrum's hooks removed (TR-DOS, tape traps, video, CPU loop); `step`, `takeINT` and the `z80_core.h` functions added. Not linked by default. See `z80_jls/README.md` |
 | `z80_jls/z80_jls_ops.h` | `third_party/ZX-ESPectrum-IDF` | `include/Z80_JLS/z80operations.h` (replaced) | `2a2c335` | Rewritten on `z80/z80_glue.h` |
+| `machine/picovideo.c`, `machine/picovideo.h` | https://github.com/timex-sinclair-projects/PicoVideo (not a submodule; a checkout beside this one) | `firmware/coreB/busMain.c`, `firmware/coreV/displayProc80.c`, `firmware/video_decode.h` | `7abe9c1` | Rewritten, not copied: the registers, ports and modes as the board answers and draws them. MIT |
+| `machine/picovideo_font.c` | the same | `firmware/globals.c` (`vgaFont`) | `7abe9c1` | The table only. The bitmaps are "Bm437 ACM VGA 8x8" from VileR's Ultimate Oldschool PC Font Pack (int10h.org), **CC BY-SA 4.0** |
 
 ## Fonts
 

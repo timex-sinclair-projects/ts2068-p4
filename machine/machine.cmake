@@ -21,6 +21,7 @@ target_sources(ts2068_machine INTERFACE
     ${CMAKE_CURRENT_LIST_DIR}/event.c
     ${CMAKE_CURRENT_LIST_DIR}/szx.c
     ${CMAKE_CURRENT_LIST_DIR}/picovideo.c
+    ${CMAKE_CURRENT_LIST_DIR}/picovideo_font.c
     ${CMAKE_CURRENT_LIST_DIR}/sound/sound.c
     ${CMAKE_CURRENT_LIST_DIR}/sound/ay_engine.c
     ${CMAKE_CURRENT_LIST_DIR}/sound/blipbuffer.c

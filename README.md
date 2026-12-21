@@ -41,7 +41,7 @@ The emulator runs on one P4 core; the real TS-Pico MicroPython firmware runs on 
 ### The panel
 
 - **A menu** beside the picture: Load ROM, Cartridge, Load snapshot, Save snapshot, Machine (Reset, and fitting a PicoVideo board), Keyboard, and a volume slider. Your choices are kept on the card.
-- **A PicoVideo board, if you want one** (off by default): its ULAplus palette of 64 colors from 256, its quad-color mode (mode 3), its 64-column mode with attributes (mode 7), and writing the second screen through the first's addresses (register 43h). Its 80-column mode isn't drawn yet.
+- **A PicoVideo board, if you want one** (off by default): its ULAplus palette of 64 colors from 256, its quad-color mode (mode 3), its 80-column text mode with its loadable font (mode 5, shown across the whole picture), its 64-column mode with attributes (mode 7), and writing the second screen through the first's addresses (register 43h).
 - **A Bluetooth keyboard** (BLE only). The keys type what they say; Ctrl or Alt is SYMBOL SHIFT, Esc is BREAK, Tab is extended mode, and the arrows, Backspace, Caps Lock, F1 to F4 (EDIT, GRAPHICS, TRUE VIDEO, INV. VIDEO), the keypad and the volume keys all work. It's remembered across firmware updates, and pairs again by itself if it forgets the panel.
 - **An on-screen keyboard**, all 40 keys, multitouch so the shifts work; off unless you turn it on from the Keyboard page.
 - **Smooth**: the emulator takes about 5 ms of each 16.6 ms frame, and the panel runs at 60.10 Hz, triple-buffered, with no tearing and no late frames in testing.
@@ -120,6 +120,7 @@ The release downloads are made from a build with `uv run --with littlefs-python 
 GPL-2.0-or-later (`LICENSE`), since Fuse's Z80 core was chosen (docs/DECISIONS.md D5). Lifted code keeps its own header and attribution (`third_party/PROVENANCE.md`):
 
 - `machine/`, `z80/`: from Fuse and fuse-tspico, GPL-2.0-or-later.
+- `machine/picovideo_font.c`: the PicoVideo board's default font, VileR's "Bm437 ACM VGA 8x8" from The Ultimate Oldschool PC Font Pack, **CC BY-SA 4.0**.
 - `z80_jls/`: ESPectrum's Z80_JLS, **GPL-3.0**. Nothing links it by default; a build made with it (`TS2068_CORE=jls`) is GPL-3.0 as a whole.
 - The TS-Pico firmware (`firmware`, a submodule) and MicroPython: MIT.
 - `platform/p4_osd_font.h`: Aileron Regular, CC0 1.0.

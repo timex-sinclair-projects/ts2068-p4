@@ -35,8 +35,11 @@ esp_err_t p4_display_init( void );
 void p4_display_backlight( int percent );
 
 /* Draws one line, 0-239, of the TS2068's 640x240 picture as colour
-   indices 0-15, returning 0, or as GGGRRRBB (a PicoVideo's ULAplus
-   palette), returning 1: ts2068_render_line() */
+   indices 0-15, or as GGGRRRBB (a PicoVideo's ULAplus palette), and
+   returns ts2068_render_line()'s flags: TS2068_LINE_RGB for GGGRRRBB,
+   TS2068_LINE_WIDE for a line shown whole (80 columns) */
+#define P4_DISPLAY_LINE_RGB  0x01  /* machine.h's TS2068_LINE_RGB */
+#define P4_DISPLAY_LINE_WIDE 0x02  /* and TS2068_LINE_WIDE */
 typedef int (*p4_display_line_fn)( int line, uint8_t *pixels );
 
 /* Show a TS2068 frame, taken from render_line a line at a time. Drawn

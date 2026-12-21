@@ -33,11 +33,13 @@
                   pixels from the left, then DF2's 32 bytes the same,
                   column by column. The four colours, GGGRRRBB, are 47h's
                   table (44h sets the index), with or without the palette.
+     mode 5       80 columns: 80 x 24 characters, the codes from 4000h, 80
+                  a row, their attributes 1920 bytes on (4780h), each
+                  drawn from the font, 8 x 8, a whole 640-pixel line with
+                  no side border; the border above and below as usual
      44h-48h      the font index and font (44h-46h), the quad-colour
-                  table (47h), the screen copy read back (48h). Not yet
-                  drawn: the font's 80 columns (mode 5), which shows DF1
-                  as mode 0. The font starts empty, not the board's VGA
-                  font.
+                  table (47h), the screen copy read back (48h). The font
+                  starts as the board's (picovideo_font.c, code page 437)
      7Fh          the firmware's version, 46h
      port 20h     IN: VGA sync, VSYNC bit 7 and HSYNC bit 6, low during
                   the pulse (640 x 480 at 60 Hz, from emulated time), and
@@ -114,6 +116,9 @@ picovideo_64_attr( uint8_t dec )
 {
   return ( ( ~dec ) & 0x38 ) | ( ( dec >> 3 ) & 0x07 );
 }
+
+/* The board's font at power-on (picovideo_font.c) */
+extern const uint8_t picovideo_font_default[ 2048 ];
 
 /* The 2068's 16 colours as GGGRRRBB, for a line with some of each:
    normal at level 5 of 7 (blue 2 of 3), as Fuse's 192 of 255 rounds */

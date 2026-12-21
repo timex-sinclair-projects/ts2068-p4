@@ -83,7 +83,7 @@ write_rgb( FILE *f )
 
   ts2068_render( pixels, line_rgb );
   for( i = 0; i < sizeof( pixels ); i++ )
-    if( line_rgb[ i / TS2068_SCREEN_WIDTH ] ) rgb332( pixels[ i ], rgb + 3 * i );
+    if( line_rgb[ i / TS2068_SCREEN_WIDTH ] & TS2068_LINE_RGB ) rgb332( pixels[ i ], rgb + 3 * i );
     else memcpy( rgb + 3 * i, palette[ pixels[ i ] ], 3 );
   fwrite( rgb, 1, sizeof( rgb ), f );
 }

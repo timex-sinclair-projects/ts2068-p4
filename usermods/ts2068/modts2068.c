@@ -50,6 +50,9 @@
 #include "p4bridge.h"
 #include "p4_audio.h"
 #include "p4_display.h"
+
+_Static_assert(P4_DISPLAY_LINE_RGB == TS2068_LINE_RGB && P4_DISPLAY_LINE_WIDE == TS2068_LINE_WIDE,
+               "ts2068_render_line's flags, as the display takes them");
 #include "p4_keyboard.h"
 #include "p4_osd.h"
 #include "p4_touch.h"

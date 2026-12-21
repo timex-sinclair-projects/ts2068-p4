@@ -32,6 +32,16 @@ def rgb332(c):
     return ((c >> 2 & 7) * 255 // 7, (c >> 5) * 255 // 7, (c & 3) * 255 // 3)
 
 
+def font_glyph(code):
+    """A character's 8 lines from the board's font at power-on"""
+    import re
+    with open(os.path.join(ROOT, "machine", "picovideo_font.c")) as f:
+        rows = re.findall(r"^  ((?:0x[0-9a-f]{2}, ){8}) /\* ([0-9A-F]{2})h", f.read(), re.M)
+    vals = dict((int(c, 16), [int(v, 16) for v in r.split(", ") if v]) for r, c in rows)
+    assert len(vals) == 256
+    return vals[code]
+
+
 def run(prog, board, tmp):
     screen = os.path.join(tmp, "screen.ppm")
     ram = os.path.join(tmp, "ram.bin")
@@ -117,6 +127,22 @@ def main():
             want = [ink if (0xCC << 8 | 0xF0) & (0x8000 >> i) else paper for i in range(16)]
             check(f"through column {col}", got, want, failures)
         check("through: the 2068's RAM", mem[0], 0xCC, failures)
+
+        # 80 columns: x 8 * column, y 24 + 8 * row + line
+        A = font_glyph(ord("A"))
+        BOX = [0xFF, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81, 0xFF]
+        px, mem = run("picovideo-text80.bin", True, tmp)
+
+        def cell(col, row, glyph, ink, paper):
+            for line in range(8):
+                got = [px(8 * col + i, 24 + 8 * row + line) for i in range(8)]
+                want = [ink if glyph[line] & (0x80 >> i) else paper for i in range(8)]
+                check(f"80 columns: column {col} row {row} line {line}", got, want, failures)
+        cell(0, 0, A, FUSE[0], FUSE[7])
+        cell(1, 0, BOX, FUSE[2], FUSE[7])
+        cell(79, 23, BOX, FUSE[2], FUSE[7])
+        cell(40, 12, A, FUSE[0], FUSE[7])
+        check("80 columns: the border above", px(300, 10), FUSE[7], failures)
 
     for f in failures:
         print("FAIL " + f)

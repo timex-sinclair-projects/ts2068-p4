@@ -55,6 +55,10 @@ static const char *TAG = "p4_display";
 #define SHOW_Y              20          /* lines cropped at the top */
 #define SHOW_LINES          200
 #define PIC_W               P4_DISPLAY_TV_WIDTH  /* 3 * SHOW_COLS */
+/* A wide line (a PicoVideo's 80 columns, P4_DISPLAY_LINE_WIDE): all 640
+   columns, each 5 as 6 panel pixels, 768, centred */
+#define WIDE_W              ( TV_WIDTH * 6 / 5 )
+#define WIDE_X              ( ( PIC_W - WIDE_W ) / 2 )
 
 /* EK79007 registers (esp_lcd_ek79007.c) */
 #define EK79007_PAD_CONTROL 0xb2
@@ -309,13 +313,16 @@ p4_display_init( void )
 }
 
 /* A line's hash: never 0, so a cleared fb_lines entry never matches.
-   Colours 0-15 and GGGRRRBB hash apart. */
+   The shown part, or all of a wide line; its flags hash in too, so
+   colours 0-15 and GGGRRRBB, wide and not, hash apart. */
 static uint32_t
-line_hash( const uint8_t *s, int rgb )
+line_hash( const uint8_t *s, int flags )
 {
-  const uint32_t *w = (const uint32_t *)( s + SHOW_X );
-  uint32_t h = rgb ? 0x2545f491 : 0x811c9dc5;
-  for( int i = 0; i < 2 * SHOW_COLS / 4; i++ ) h = ( h ^ w[i] ) * 0x9e3779b1;
+  int wide = flags & P4_DISPLAY_LINE_WIDE;
+  const uint32_t *w = (const uint32_t *)( wide ? s : s + SHOW_X );
+  int n = ( wide ? TV_WIDTH : 2 * SHOW_COLS ) / 4;
+  uint32_t h = 0x811c9dc5 ^ ( flags * 0x2545f491 );
+  for( int i = 0; i < n; i++ ) h = ( h ^ w[i] ) * 0x9e3779b1;
   return h | 1;
 }
 
@@ -358,11 +365,17 @@ copy_strip( int k, int n, int y0, int t )
    pixels, written as three words. */
 static void
 convert_rgb( uint16_t *d );
+static void
+convert_wide( uint16_t *d, int rgb );
 
 static void
-convert( uint16_t *d16, int rgb )
+convert( uint16_t *d16, int flags )
 {
-  if( rgb ) {
+  if( flags & P4_DISPLAY_LINE_WIDE ) {
+    convert_wide( d16, flags & P4_DISPLAY_LINE_RGB );
+    return;
+  }
+  if( flags & P4_DISPLAY_LINE_RGB ) {
     convert_rgb( d16 );
     return;
   }
@@ -391,6 +404,43 @@ convert_rgb( uint16_t *d )
   }
 }
 
+/* Two panel pixels' blend, half each; and a quarter of a, three of b */
+static inline uint16_t
+half( uint16_t a, uint16_t b )
+{
+  return ( ( a & 0xf7de ) >> 1 ) + ( ( b & 0xf7de ) >> 1 );
+}
+
+static inline uint16_t
+quarter( uint16_t a, uint16_t b )
+{
+  return half( b, half( a, b ) );
+}
+
+/* A wide line, all 640 columns, as 768 panel pixels in the middle of the
+   792: each five columns a-e as six, sampled between them (a, a/4 +
+   3b/4, b/2 + c/2, c/2 + d/2, 3d/4 + e/4, e), so 8-pixel characters stay
+   even. The 12 pixels either side black. */
+static void
+convert_wide( uint16_t *d, int rgb )
+{
+  static uint16_t px[ TV_WIDTH ];
+  for( int x = 0; x < TV_WIDTH; x++ )
+    px[x] = rgb ? rgb332[ line_buf[x] ] : palette[ line_buf[x] & 0x0f ];
+  memset( d, 0, WIDE_X * 2 );
+  memset( d + WIDE_X + WIDE_W, 0, ( PIC_W - WIDE_X - WIDE_W ) * 2 );
+  d += WIDE_X;
+  for( int x = 0; x < TV_WIDTH; x += 5, d += 6 ) {
+    const uint16_t *s = px + x;
+    d[0] = s[0];
+    d[1] = quarter( s[0], s[1] );
+    d[2] = half( s[1], s[2] );
+    d[3] = half( s[2], s[3] );
+    d[4] = quarter( s[4], s[3] );
+    d[5] = s[4];
+  }
+}
+
 int
 p4_display_ts2068( p4_display_line_fn render_line )
 {
@@ -413,8 +463,8 @@ p4_display_ts2068( p4_display_line_fn render_line )
   int first = SHOW_LINES, last = -1, converted = 0;
   int k = 0, n = 0, y0 = 0;             /* the strip being filled */
   for( int y = 0; y < SHOW_LINES; y++ ) {
-    int rgb = render_line( SHOW_Y + y, line_buf );
-    uint32_t h = line_hash( line_buf, rgb );
+    int flags = render_line( SHOW_Y + y, line_buf );
+    uint32_t h = line_hash( line_buf, flags );
     if( h != fb_lines[f][y] ) changed = true;
     if( h == fb_lines[t][y] ) {
       if( n ) { copy_strip( k, n, y0, t ); k ^= 1; n = 0; }
@@ -425,7 +475,7 @@ p4_display_ts2068( p4_display_line_fn render_line )
       xSemaphoreTake( strip_free[k], portMAX_DELAY );
       y0 = y;
     }
-    convert( strip[k] + n * PIC_W, rgb );
+    convert( strip[k] + n * PIC_W, flags );
     n++;
     fb_lines[t][y] = h;
     converted++;

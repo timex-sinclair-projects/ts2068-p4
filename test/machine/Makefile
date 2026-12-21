@@ -10,7 +10,7 @@
 #   make -C test/machine q10probe   # the SCLD contention probe's counts here
 #                                   # (PLAN.md Q10); q10probe.tap for a TS2068
 #   make -C test/machine picovideo  # the PicoVideo board's ULAplus palette,
-#                                   # modes 3 and 7 and register 43h
+#                                   # modes 3, 5 and 7 and register 43h
 #                                   # (machine/picovideo.h)
 # compare needs ~/esp/ref/fuse-tspico (docs/NOTES.md) and sjasmplus.
 ROOT := ../..
@@ -20,7 +20,7 @@ include $(ROOT)/z80/core.mk
 CPPFLAGS := $(CORE_CPPFLAGS) -I$(ROOT)/machine
 SOUND := $(addprefix $(ROOT)/machine/sound/,sound.c ay_engine.c blipbuffer.c tv_filter.c ula_filter.c)
 SRC := run_ts2068.c basic_loop.c $(ROOT)/machine/ts2068.c $(ROOT)/machine/event.c \
-       $(ROOT)/machine/szx.c $(ROOT)/machine/picovideo.c $(SOUND)
+       $(ROOT)/machine/szx.c $(ROOT)/machine/picovideo.c $(ROOT)/machine/picovideo_font.c $(SOUND)
 LIBS := -lm -lz
 
 run_ts2068$(SUFFIX): $(SRC) $(CORE_DEPS) $(wildcard $(ROOT)/machine/*.h $(ROOT)/machine/sound/*.h basic_loop.h)
@@ -52,7 +52,7 @@ q10probe: run_ts2068 $(TIMING)/q10probe.bin $(TIMING)/q10probe.tap
 	python3 $(ROOT)/tools/host/q10probe.py
 
 # The PicoVideo board's test programs
-PICOVIDEO_BINS := $(addprefix $(TIMING)/picovideo-,plus.bin mode7.bin quad.bin through.bin)
+PICOVIDEO_BINS := $(addprefix $(TIMING)/picovideo-,plus.bin mode7.bin quad.bin through.bin text80.bin)
 $(PICOVIDEO_BINS): $(TIMING)/picovideo.asm
 	cd $(TIMING) && sjasmplus --nologo picovideo.asm
 
