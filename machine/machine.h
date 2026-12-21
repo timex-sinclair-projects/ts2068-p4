@@ -69,6 +69,11 @@ void ts2068_poke( uint16_t address, uint8_t value );
 /* HOME RAM: 0x4000-0xFFFF, 48K. */
 uint8_t *ts2068_home_ram( void );
 
+/* After writing HOME RAM through ts2068_home_ram(), n bytes from address:
+   a fitted PicoVideo board's copy of the screen (picovideo.h) takes them
+   too, as if the CPU had written them, without the write-through. */
+void ts2068_home_ram_written( uint16_t address, size_t n );
+
 /* Keyboard: the eight half-rows, port FE's A8..A15; a 0 bit is a key down.
    joystick: the bits the TS2068 sticks pull low on AY R14 (sticks 0 and 1). */
 void ts2068_set_keyboard( const uint8_t rows[8] );
@@ -93,8 +98,10 @@ int ts2068_render_line( int line, uint8_t *row );
 
 /* A PicoVideo board (picovideo.h), fitted or not: its ULAplus palette,
    registers and ports 20h, 21h, BF3Bh and FF3Bh. Not fitted at first;
-   fitting or removing it resets it, as the board's power would. */
-void ts2068_set_picovideo( int on );
+   fitting or removing it resets it, as the board's power would, and its
+   screen copy starts as HOME RAM is. 0, or -1 if out of memory (then
+   it isn't fitted). Its state isn't in snapshots. */
+int ts2068_set_picovideo( int on );
 int ts2068_picovideo( void );
 
 /* Sound: Fuse's TS2068 sound, the ULA (port FE's MIC and EAR bits) and

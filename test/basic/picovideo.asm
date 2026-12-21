@@ -9,11 +9,21 @@
 ;                        0's paper 5 (the border) BORDER_COLOR. Reads back
 ;                        register 7Fh to 9000h, entry 1 to 9001h, port 21h
 ;                        (after OUT 21h,5Ah) to 9002h.
+;   picovideo-quad.bin   quad colour (OUT 255,3), as PicoVideoHDMI's
+;                        pvcompat.asm step 1: colours blue, red, green,
+;                        white through 44h and 47h; lines 0-95 bands 8
+;                        lines tall in that order, 96-191 stripes, DF1
+;                        1Bh (colours 0 1 2 3), DF2 E4h (3 2 1 0). Border 2.
+;   picovideo-through.bin  register 43h: with it set, DF1's addresses
+;                        written with F0h (the board's DF2 gets them); then
+;                        clear, written with CCh; 64 columns (OUT 255,6).
+;                        The board shows CCh then F0h in each column; the
+;                        2068's own RAM holds CCh.
 ;   picovideo-mode7.bin  the palette off, OUT 255,7: DF1 all ink, attribute
 ;                        ink 2 (red); DF2 all paper, attribute paper 4
 ;                        (green). With the board: red and green columns;
 ;                        without, the SCLD's own 7.
-; Both then stop with interrupts off, so the ROM leaves the screen alone.
+; All then stop with interrupts off, so the ROM leaves the screen alone.
 
         DEVICE NOSLOT64K
 
@@ -143,3 +153,85 @@ mode7:  di
 .stop:  jr .stop
 
         SAVEBIN "picovideo-mode7.bin", mode7, $ - mode7
+
+; ---- quad colour
+        ORG 8000h
+quad:   di
+        REG 44h, 0
+        ld bc,ULAREG
+        ld a,47h
+        out (c),a
+        ld b,high ULADAT
+        ld hl,quadCols
+        ld d,4
+.qc:    ld a,(hl)
+        out (c),a
+        inc hl
+        dec d
+        jr nz,.qc
+        ld hl,4000h
+        ld c,0
+.ql:    ld a,c
+        cp 96
+        jr nc,.stripes
+        rrca
+        rrca
+        rrca
+        and 3
+        ld e,a
+        add a,a
+        add a,a
+        add a,e
+        ld e,a
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        add a,e                 ; colour * 55h
+        ld d,a
+        ld e,a
+        jr .qput
+.stripes:
+        ld d,1Bh
+        ld e,0E4h
+.qput:  ld b,32
+.qb:    ld (hl),d
+        set 5,h
+        ld (hl),e
+        res 5,h
+        inc hl
+        djnz .qb
+        inc c
+        ld a,c
+        cp 192
+        jr nz,.ql
+        ld a,2
+        out (0FEh),a
+        ld a,3
+        out (0FFh),a
+.stop:  jr .stop
+quadCols:
+        db 03h, 1Ch, 0E0h, 0FFh
+
+        SAVEBIN "picovideo-quad.bin", quad, $ - quad
+
+; ---- writes through to DF2 (43h)
+        ORG 8000h
+through: di
+        REG 43h, 1
+        ld hl,4000h
+        ld de,4001h
+        ld bc,6143
+        ld (hl),0F0h
+        ldir
+        REG 43h, 0
+        ld hl,4000h
+        ld de,4001h
+        ld bc,6143
+        ld (hl),0CCh
+        ldir
+        ld a,6
+        out (0FFh),a
+.stop:  jr .stop
+
+        SAVEBIN "picovideo-through.bin", through, $ - through

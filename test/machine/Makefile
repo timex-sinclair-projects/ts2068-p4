@@ -9,8 +9,9 @@
 #                                   # fuse-tspico (needs ~/esp/ref/prefix)
 #   make -C test/machine q10probe   # the SCLD contention probe's counts here
 #                                   # (PLAN.md Q10); q10probe.tap for a TS2068
-#   make -C test/machine picovideo  # the PicoVideo board's ULAplus palette
-#                                   # and mode 7 (machine/picovideo.h)
+#   make -C test/machine picovideo  # the PicoVideo board's ULAplus palette,
+#                                   # modes 3 and 7 and register 43h
+#                                   # (machine/picovideo.h)
 # compare needs ~/esp/ref/fuse-tspico (docs/NOTES.md) and sjasmplus.
 ROOT := ../..
 CFLAGS ?= -O2 -Wall
@@ -51,10 +52,11 @@ q10probe: run_ts2068 $(TIMING)/q10probe.bin $(TIMING)/q10probe.tap
 	python3 $(ROOT)/tools/host/q10probe.py
 
 # The PicoVideo board's test programs
-$(TIMING)/picovideo-plus.bin $(TIMING)/picovideo-mode7.bin: $(TIMING)/picovideo.asm
+PICOVIDEO_BINS := $(addprefix $(TIMING)/picovideo-,plus.bin mode7.bin quad.bin through.bin)
+$(PICOVIDEO_BINS): $(TIMING)/picovideo.asm
 	cd $(TIMING) && sjasmplus --nologo picovideo.asm
 
-picovideo: run_ts2068 $(TIMING)/picovideo-plus.bin
+picovideo: run_ts2068 $(PICOVIDEO_BINS)
 	python3 $(ROOT)/tools/host/check_picovideo.py
 
 # The P4's sound arithmetic (machine/sound/sound_real.h)

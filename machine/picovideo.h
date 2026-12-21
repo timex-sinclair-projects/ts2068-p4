@@ -22,13 +22,22 @@
                   attribute (mode 6 uses port FF's one colour pair)
      42h          Speccy Black: bright black as black. Fuse's colours have
                   bright black black already, so it changes nothing here.
-     43h-48h      stored and read back as the board does: the write-
-                  through switch (43h), the font index and font (44h-46h),
-                  the quad-colour table (47h), the screen copy (48h).
-                  Not yet drawn: the font's 80 columns (mode 5), quad
-                  colour (mode 3), and writes through to DF2; those
-                  modes show DF1 as mode 0. The font starts empty, not
-                  the board's VGA font.
+     screen       the board's own copy of HOME's 4000h-7FFFh, made from
+                  the writes it sees (HSR's chunk 2 or 3 bit clear), and
+                  what it draws every mode from. 43h non-zero: writes to
+                  4000h-5FFFh go to the copy's DF2, not DF1, so 64
+                  columns can be written without moving BASIC; the 2068's
+                  own RAM still gets them.
+     mode 3       quad colour: 256 x 192, two bits a pixel, each two
+                  wide; line n is 32 bytes from DF1 + 32n, a byte's four
+                  pixels from the left, then DF2's 32 bytes the same,
+                  column by column. The four colours, GGGRRRBB, are 47h's
+                  table (44h sets the index), with or without the palette.
+     44h-48h      the font index and font (44h-46h), the quad-colour
+                  table (47h), the screen copy read back (48h). Not yet
+                  drawn: the font's 80 columns (mode 5), which shows DF1
+                  as mode 0. The font starts empty, not the board's VGA
+                  font.
      7Fh          the firmware's version, 46h
      port 20h     IN: VGA sync, VSYNC bit 7 and HSYNC bit 6, low during
                   the pulse (640 x 480 at 60 Hz, from emulated time), and
@@ -57,17 +66,18 @@ typedef struct {
   uint8_t quad[ 4 ];            /* 47h */
   uint8_t text_port, text_status;       /* port 20h */
   uint8_t test_port;            /* port 21h */
+  uint8_t *screen;              /* its copy of 4000h-7FFFh, 16K, while on */
 } picovideo_t;
 
 extern picovideo_t picovideo;
 
 /* Power-on state. The board can't see the 2068's resets, only its power,
-   so this is for a hard reset; the board stays fitted or not. */
+   so this is for a hard reset; the board stays fitted or not, and its
+   screen copy is cleared, as the hard reset clears RAM. */
 void picovideo_reset( void );
 
 /* An IN or OUT the board answers: 1 (and *b for an IN), or 0 if it isn't
-   one of its ports. screen is HOME RAM from 4000h, for the screen copy
-   (48h); tstate_count the T-states since the hard reset, for port 20h's sync. */
+   one of its ports. screen is the board's copy of 4000h-7FFFh (48h); tstate_count the T-states since the hard reset, for port 20h's sync. */
 int picovideo_in( uint16_t port, uint8_t *b, const uint8_t *screen,
                   uint64_t tstate_count );
 int picovideo_out( uint16_t port, uint8_t b );

@@ -26,9 +26,12 @@ void
 picovideo_reset( void )
 {
   int on = picovideo.on;
+  uint8_t *screen = picovideo.screen;
 
   memset( &picovideo, 0, sizeof( picovideo ) );
   picovideo.on = on;
+  picovideo.screen = screen;
+  if( screen ) memset( screen, 0, SCREEN_SIZE );
   memcpy( picovideo.quad, quad_default, sizeof( quad_default ) );
 }
 

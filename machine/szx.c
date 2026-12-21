@@ -245,5 +245,6 @@ ts2068_szx_load( const uint8_t *buf, size_t size )
     /* Between the passes: the machine, then its RAM on the second */
     if( !pass ) ts2068_snap_set( &s );
   }
+  ts2068_home_ram_written( 0x4000, 0xc000 );
   return 0;
 }

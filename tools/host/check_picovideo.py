@@ -94,6 +94,30 @@ def main():
             check(f"mode 7 column {col} DF2", px(x + 11, y), FUSE[4], failures)
         check("mode 7 border, the ROM's white", px(10, 10), FUSE[7], failures)
 
+        # Quad colour: 2-wide pixels, x 64 + 2 * pixel, y 24 + line
+        quad = [0x03, 0x1C, 0xE0, 0xFF]
+        px, mem = run("picovideo-quad.bin", True, tmp)
+        for band in range(4):
+            check(f"quad band {band}", px(64 + 50, 24 + 8 * band + 4), rgb332(quad[band]), failures)
+        y = 24 + 150
+        for col in (0, 20):
+            for i, q in enumerate((0, 1, 2, 3, 3, 2, 1, 0)):
+                check(f"quad stripes column {col} pixel {i}",
+                      px(64 + 16 * col + 2 * i, y), rgb332(quad[q]), failures)
+        check("quad border, on a picture line", px(10, 100), rgb332(0x14), failures)
+        check("quad: no board", run("picovideo-quad.bin", False, tmp)[0](64 + 50, 28) == rgb332(0x03), False, failures)
+
+        # Through: each column CCh (DF1) then F0h (the board's DF2), black on white
+        px, mem = run("picovideo-through.bin", True, tmp)
+        ink, paper = FUSE[0], FUSE[7]
+        y = 24 + 77
+        for col in (0, 31):
+            x = 64 + 16 * col
+            got = [px(x + i, y) for i in range(16)]
+            want = [ink if (0xCC << 8 | 0xF0) & (0x8000 >> i) else paper for i in range(16)]
+            check(f"through column {col}", got, want, failures)
+        check("through: the 2068's RAM", mem[0], 0xCC, failures)
+
     for f in failures:
         print("FAIL " + f)
     print("check_picovideo: " + ("FAIL" if failures else "PASS"))

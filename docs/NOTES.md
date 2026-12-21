@@ -516,3 +516,8 @@ Before the run, three files the firmware had written in earlier runs were moved 
 
 - **Checked:** `make -C test/machine picovideo` (the four tables, the border, read-back, mode 7, and no board); `compare` and `sound` unchanged with it off. On the panel: read-back right, `display_check` 0 for ULAplus and mode 7, the colours as set. Emulator 4.6-4.9 ms a frame, display 3.2 ms; with every palette entry changed each frame (nearly every line redrawn) 5.5 ms and 7.6 ms, no late frames.
 - **Not yet:** quad colour (mode 3), 80 columns (mode 5) and the board's VGA font, writes through to DF2 (43h).
+
+**PicoVideo stage 2: quad colour and the write-through (2026-12-20).** The board draws from its own copy of 4000h-7FFFh (busMain.c's `gDfRam`), so the emulator keeps one too while the board is fitted (16K, allocated on fitting, starting as HOME RAM): the CPU's writes to HOME's chunks 2 and 3 go to it as well as to RAM, with 43h sending 4000h-5FFFh to its DF2. `ts2068_poke`, the module's `poke` and SZX loads (`ts2068_home_ram_written`) keep it in step. Every mode is drawn from it, and register 48h reads it. Mode 3 (quad colour) is a chunk of four GGGRRRBB colours, 47h's table as the beam passed.
+
+- **Checked:** `make -C test/machine picovideo` adds pvcompat's quad pattern (bands and stripes, the border) and a write-through test (each 64-column cell CCh from DF1, F0h from the board's DF2, the 2068's RAM CCh); `compare` and `szx` unchanged. On the panel: `display_check` 0 for both, emulator 4.6 ms and display 3.1-3.5 ms a frame, no late frames.
+- **Not yet:** 80 columns (mode 5) and the board's VGA font; the board's state isn't in snapshots.

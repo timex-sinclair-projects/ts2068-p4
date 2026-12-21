@@ -372,7 +372,9 @@ static mp_obj_t run(size_t n_args, const mp_obj_t *args) {
     if (ts2068_init(&cfg)) {
         mp_raise_ValueError(MP_ERROR_TEXT("EXROM: not 8K or 16K"));
     }
-    ts2068_set_picovideo(picovideo_wanted);
+    if (ts2068_set_picovideo(picovideo_wanted)) {
+        mp_raise_msg(&mp_type_MemoryError, MP_ERROR_TEXT("PicoVideo"));
+    }
     machine_ready = true;
     memcpy(font, (const uint8_t *)home.buf + ROM_FONT, sizeof(font));
     p4_keyboard_init((const uint8_t *)home.buf + ROM_FONT);
@@ -525,7 +527,9 @@ static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(peek_obj, 1, 2, peek);
 static mp_obj_t poke(mp_obj_t addr, mp_obj_t data) {
     mp_buffer_info_t b;
     mp_get_buffer_raise(data, &b, MP_BUFFER_READ);
-    memcpy(ram_at(mp_obj_get_int(addr), b.len), b.buf, b.len);
+    mp_int_t a = mp_obj_get_int(addr);
+    memcpy(ram_at(a, b.len), b.buf, b.len);
+    ts2068_home_ram_written(a, b.len);
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(poke_obj, poke);

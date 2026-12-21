@@ -145,6 +145,8 @@ static int flash_frame_count, flash_reversed;
 #define CHUNK_HIRES 0x01        /* data and data2 side by side */
 #define CHUNK_RGB   0x02        /* colours GGGRRRBB, not 0-15 (ULAplus) */
 #define CHUNK_SPLIT 0x04        /* data2 in ink2 and paper2 (mode 7) */
+#define CHUNK_QUAD  0x08        /* two bits a pixel: ink, paper, ink2,
+                                   paper2 the four colours (mode 3) */
 
 typedef struct {
   libspectrum_byte data, data2, ink, paper, ink2, paper2, flags, unused;
@@ -158,6 +160,21 @@ static int beam_done;           /* chunks copied this frame */
 static void beam_update( void );
 
 /* ---- memory ------------------------------------------------------------ */
+
+/* A write to HOME's 4000h-7FFFh as a PicoVideo sees it (busMain.c): into
+   its screen copy, DF1's addresses to its DF2 while 43h is set (through);
+   what the beam has passed drawn first, if the byte changes what it
+   draws from (the display files' 1B00h bytes each) */
+static void
+pv_write( libspectrum_word address, libspectrum_byte b, int through )
+{
+  int offset = address & 0x3fff;
+
+  if( through && offset < 0x2000 && picovideo.mirror ) offset += 0x2000;
+  if( ( offset & 0x1fff ) < 0x1b00 && picovideo.screen[ offset ] != b )
+    beam_update();
+  picovideo.screen[ offset ] = b;
+}
 
 /* Fuse's tc2068_memory_map: HOME everywhere, then the chunks whose HSR
    bit is set from EXROM (DEC bit 7 set) or DOCK. Fuse marks DOCK and
@@ -232,12 +249,16 @@ writebyte( libspectrum_word address, libspectrum_byte b )
   tstates += 3;
 
   if( chunk ) {
+    if( picovideo.on ) {
+      if( chunk == ram || chunk == ram + 0x2000 ) pv_write( address, b, 1 );
     /* The display files, HOME RAM 0x4000-0x5AFF and 0x6000-0x7AFF:
        what the beam has passed is drawn first (Fuse's
        memory_display_dirty_sinclair) */
-    if( ( address & 0xc000 ) == 0x4000 && ( address & 0x1fff ) < 0x1b00 &&
-        chunk[ address & 0x1fff ] != b )
+    } else if( ( address & 0xc000 ) == 0x4000 &&
+               ( address & 0x1fff ) < 0x1b00 &&
+               chunk[ address & 0x1fff ] != b ) {
       beam_update();
+    }
     chunk[ address & 0x1fff ] = b;
   }
 }
@@ -383,7 +404,7 @@ port_read( libspectrum_word port )
     return tspico_access( port, 0, 0 );
 
   case 0x3b: case 0x20: case 0x21:     /* a PicoVideo board, if fitted */
-    if( picovideo_in( port, &r, ram,
+    if( picovideo_in( port, &r, picovideo.screen,
                       (uint64_t)frame_count * TS2068_TSTATES_PER_FRAME + tstates ) )
       return r;
     return 0xff;
@@ -715,17 +736,36 @@ ts2068_poke( libspectrum_word address, libspectrum_byte value )
 {
   libspectrum_byte *chunk = write_map[ address >> 13 ];
 
-  if( chunk ) chunk[ address & 0x1fff ] = value;
+  if( !chunk ) return;
+  if( picovideo.on && ( chunk == ram || chunk == ram + 0x2000 ) )
+    pv_write( address, value, 1 );
+  chunk[ address & 0x1fff ] = value;
 }
 
-void
+int
 ts2068_set_picovideo( int on )
 {
   on = !!on;
-  if( on == picovideo.on ) return;
+  if( on == picovideo.on ) return 0;
+  if( on && !picovideo.screen ) {
+    picovideo.screen = malloc( 0x4000 );
+    if( !picovideo.screen ) return -1;
+  }
   beam_update();
   picovideo.on = on;
   picovideo_reset();
+  if( on ) memcpy( picovideo.screen, ram, 0x4000 );
+  return 0;
+}
+
+void
+ts2068_home_ram_written( libspectrum_word address, size_t n )
+{
+  size_t end = (size_t)address + n;
+
+  if( !picovideo.on ) return;
+  for( ; address >= 0x4000 && address < 0x8000 && address < end; address++ )
+    pv_write( address, ram[ address - 0x4000 ], 0 );
 }
 
 int
@@ -811,17 +851,17 @@ pv_attr( int plus, libspectrum_byte attr, libspectrum_byte *ink,
 
 /* Copy chunks beam_done to end - 1, all on one line, with a PicoVideo
    fitted: the picture as the board draws it (displayProc80.c's
-   makeScanLine). Its mode is port FF's, or register 41h's with the
-   palette on. Modes 0, 1, 2 and 6 are the SCLD's, but 64 columns' colours
-   have no BRIGHT and the border is port FE's in every mode. Mode 7 is 64
-   columns with each display file's attributes. Mode 4, and those not
-   drawn yet (3, quad colour; 5, 80 columns; 8 and up), show DF1 as mode
-   0. With the palette on: its colours, no FLASH, the border from table
-   0's paper. */
+   makeScanLine), from its own copy of the screen. Its mode is port FF's,
+   or register 41h's with the palette on. Modes 0, 1, 2 and 6 are the
+   SCLD's, but 64 columns' colours have no BRIGHT and the border is port
+   FE's in every mode. Mode 3 is quad colour; mode 7, 64 columns with
+   each display file's attributes. Mode 4, and those not drawn yet (5, 80
+   columns; 8 and up), show DF1 as mode 0. With the palette on: its
+   colours, no FLASH, the border from table 0's paper. */
 static void
 beam_copy_pv( int end )
 {
-  const libspectrum_byte *screen = ram;
+  const libspectrum_byte *screen = picovideo.screen;
   int line = beam_done / BEAM_COLS, col = beam_done % BEAM_COLS;
   int y = line - BORDER_LINES;
   int plus = picovideo.enable != 0;
@@ -846,6 +886,15 @@ beam_copy_pv( int end )
     bmap = line_start( y ) + x;
     attr = attr_start( y ) + x;
     switch( mode ) {
+    case 3:                             /* quad colour: linear, DF1 then DF2 */
+      c->data = screen[ 32 * y + x ];
+      c->data2 = screen[ 32 * y + x + ALTDFILE_OFFSET ];
+      c->ink = picovideo.quad[ 0 ];
+      c->paper = picovideo.quad[ 1 ];
+      c->ink2 = picovideo.quad[ 2 ];
+      c->paper2 = picovideo.quad[ 3 ];
+      c->flags = CHUNK_RGB | CHUNK_QUAD;
+      continue;
     case 6: case 7:                     /* 64 columns, DF1 then DF2 */
       c->data = screen[ bmap ];
       c->data2 = screen[ bmap + ALTDFILE_OFFSET ];
@@ -968,6 +1017,15 @@ ts2068_render_line( int line, libspectrum_byte *row )
 
   for( col = 0; col < BEAM_COLS; col++, c++, row += 16 ) {
     libspectrum_byte ink = c->ink, paper = c->paper, ink2, paper2;
+
+    if( c->flags & CHUNK_QUAD ) {
+      const libspectrum_byte q[ 4 ] = { c->ink, c->paper, c->ink2, c->paper2 };
+      for( i = 0; i < 4; i++ ) {
+        row[ 2 * i ] = row[ 2 * i + 1 ] = q[ ( c->data >> ( 6 - 2 * i ) ) & 3 ];
+        row[ 8 + 2 * i ] = row[ 9 + 2 * i ] = q[ ( c->data2 >> ( 6 - 2 * i ) ) & 3 ];
+      }
+      continue;
+    }
 
     if( rgb && !( c->flags & CHUNK_RGB ) ) {
       ink = picovideo_rgb332[ ink ];
